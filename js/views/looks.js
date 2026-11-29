@@ -1,76 +1,57 @@
 import { db, uid, getMeta, setMeta } from '../db.js';
+import { DOLLS, DOLL_IDS, DOLL_DEFS, dollBody, dollHead, dollFace } from '../dolls.js';
 import { $, $$, esc, toast, ask, blobURL, loadImage, pageTop, pageTitle, openSheet, closeSheet, onSheetClose, sheetHead } from '../ui.js';
 
 // Looks: a paper doll of Zoi. Cut-outs go in one at a time and straight onto her;
 // each piece remembers where it sits and how big it is, and saved looks hang on a wall.
 
 const SHEET = { x: 0, y: -50, w: 300, h: 610 };
-// where a piece lands the first time, by what it is (sheet units: x is the centre, y the top edge)
-const SLOTS = {
-  top: { label: 'Top', x: 150, y: 166, w: 150, z: 4 },
-  bottom: { label: 'Bottom', x: 150, y: 268, w: 166, z: 2 },
-  dress: { label: 'Dress', x: 150, y: 168, w: 170, z: 3 },
-  outer: { label: 'Outer', x: 150, y: 160, w: 176, z: 6 },
-  shoes: { label: 'Shoes', x: 150, y: 480, w: 86, z: 1 },
-  bag: { label: 'Bag', x: 214, y: 290, w: 74, z: 8 },
-  head: { label: 'Head', x: 150, y: -14, w: 124, z: 12 },
-};
+const LABELS = { top: 'Top', bottom: 'Bottom', dress: 'Dress', outer: 'Outer', shoes: 'Shoes', bag: 'Bag', head: 'Head' };
 const ORDER = ['top', 'bottom', 'dress', 'outer', 'shoes', 'bag', 'head'];
 const CLASH = { dress: ['top', 'bottom'], top: ['dress'], bottom: ['dress'] };
 
-const HAIR = '#E3C788', ROOT = '#3A302A', SKIN = '#F2DFCF';
-const BODY = `<svg class="doll" viewBox="0 -50 300 610" aria-hidden="true">
-<ellipse cx="150" cy="551" rx="66" ry="6" fill="rgba(20,20,20,.07)"/>
-<path d="M140 392 L139 536 M160 392 L161 536" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
-<ellipse cx="131" cy="540" rx="13" ry="7" fill="#141414"/><ellipse cx="169" cy="540" rx="13" ry="7" fill="#141414"/>
-<path d="M124 196 L104 314 M176 196 L196 314" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
-<circle cx="103" cy="320" r="8" fill="${SKIN}"/><circle cx="197" cy="320" r="8" fill="${SKIN}"/>
-<rect x="138" y="150" width="24" height="44" fill="${SKIN}"/>
-<path d="M128 188 L172 188 L192 398 L108 398 Z" fill="#FFFFFF" stroke="#141414" stroke-width="5"/>
-</svg>`;
-// straight hair that flips out at the ends, dark roots, a side-swept fringe, one strawberry clip, smiling eyes
-const HEAD = `<svg class="doll head" viewBox="0 -50 300 610" aria-hidden="true">
-<defs><clipPath id="zoi-crown"><path d="M63 98 C62 54 98 10 150 10 C202 10 238 54 237 98 Z"/></clipPath></defs>
-<path d="M112 184 L112 120 L188 120 L188 184 Q200 194 216 192 Q240 190 254 176 Q262 166 258 156 Q248 170 238 166 C238 146 239 120 237 98 C238 54 202 10 150 10 C98 10 62 54 63 98 C61 120 62 146 62 166 Q52 170 42 156 Q38 166 46 176 Q60 190 84 192 Q100 194 112 184 Z" fill="${HAIR}"/>
-<g clip-path="url(#zoi-crown)"><path d="M40 0 L260 0 L260 30 Q150 4 40 36 Z" fill="${ROOT}"/></g>
-<path d="M96 104 C96 72 120 52 150 52 C180 52 204 72 204 104 C204 146 182 172 150 172 C118 172 96 146 96 104 Z" fill="${SKIN}"/>
-<path d="M114 118 Q127 106 140 118 M160 118 Q173 106 186 118" fill="none" stroke="#141414" stroke-width="3.4" stroke-linecap="round"/>
-<path d="M110 112 L115 115 M190 112 L185 115" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
-<path d="M112 22 Q188 24 214 108 Q178 74 108 66 Q100 44 112 22 Z" fill="${HAIR}"/>
-<path d="M112 22 Q140 14 168 18 Q138 22 120 36 Z" fill="${ROOT}"/>
-<g transform="translate(190 80) rotate(-22)"><path d="M-10 -4 Q-11 10 0 16 Q11 10 10 -4 Q0 -9 -10 -4 Z" fill="#E0453A"/><circle cx="-4" cy="2" r="1.1" fill="#F6E29A"/><circle cx="3" cy="0" r="1.1" fill="#F6E29A"/><circle cx="0" cy="7" r="1.1" fill="#F6E29A"/><circle cx="5" cy="7" r="1" fill="#F6E29A"/><circle cx="-5" cy="8" r="1" fill="#F6E29A"/><path d="M-9 -5 L-4 -8 L0 -12 L4 -8 L9 -5 L3 -4 L0 -7 L-3 -4 Z" fill="#5E9B4A"/></g>
-<circle cx="114" cy="138" r="10" fill="#EBC3B8"/><circle cx="186" cy="138" r="10" fill="#EBC3B8"/>
-<path d="M142 150 Q150 157 158 150 Q150 153 142 150 Z" fill="#E0643C" stroke="#E0643C" stroke-width="4" stroke-linejoin="round"/>
-</svg>`;
-
-let pieces = {};       // id -> piece record {id, img, ar, slot, x, y, w, rot, z}
-let wearing = [];      // [{pid, slot, x, y, w, rot, z}]
+let pieces = {};       // id -> {id, img, ar, slot, fit: {zoi: {x, y, w, rot, z}, jupiter: …}}
+let doll = 'zoi';      // who's on the stage
+let dressing = { zoi: [], jupiter: [], juno: [] };
+let wearing = [];      // what the doll on stage has on: [{pid, slot, x, y, w, rot, z}]
 let selected = null;   // slot being adjusted
+let busy = false;      // mid-runway
+let newest = null;
 
 const itemStyle = it => {
   const p = pieces[it.pid]; const h = it.w * (p ? p.ar : 1);
   return `left:${((it.x - it.w / 2 - SHEET.x) / SHEET.w * 100).toFixed(3)}%;top:${((it.y - SHEET.y) / SHEET.h * 100).toFixed(3)}%;width:${(it.w / SHEET.w * 100).toFixed(3)}%;height:${(h / SHEET.h * 100).toFixed(3)}%;z-index:${it.z};transform:rotate(${(it.rot || 0).toFixed(1)}deg)`;
 };
-export function dollHTML(items, cls = '') {
-  return `<div class="dstage ${cls}"><div class="dwrap">${BODY}${items.filter(it => pieces[it.pid]).map(it =>
-    `<div class="worn${it.slot === selected && cls.includes('live') ? ' sel' : ''}" data-slot="${it.slot}" style="${itemStyle(it)}"><img src="${blobURL(pieces[it.pid].img)}" alt="" draggable="false"></div>`).join('')}${HEAD}</div></div>`;
+const PULL = `<button class="pull" aria-label="Pull the string"><svg viewBox="0 0 42 110"><path d="M4 0 C2 30 26 46 24 78" stroke="#8A857A" stroke-width="1.6" fill="none"/><g class="ring"><path d="M24 78 v4" stroke="#8A857A" stroke-width="1.6"/><circle cx="24" cy="92" r="9" fill="none" stroke="#C9A45C" stroke-width="3.2"/></g></svg></button>`;
+export function dollHTML(items, who = 'zoi', cls = '') {
+  const live = cls.includes('live');
+  return `<div class="dstage ${cls}"><div class="dwrap">${dollBody(who)}${items.filter(it => pieces[it.pid]).map(it =>
+    `<div class="worn${it.slot === selected && live ? ' sel' : ''}" data-slot="${it.slot}" style="${itemStyle(it)}"><img src="${blobURL(pieces[it.pid].img)}" alt="" draggable="false"></div>`).join('')}${dollHead(who)}</div>${live ? PULL + '<div class="say" aria-live="polite"></div>' : ''}</div>`;
 }
 
 async function load() {
   pieces = Object.fromEntries((await db.all('pieces')).map(p => [p.id, p]));
   const d = await getMeta('dressing');
-  wearing = (d && d.items || []).filter(it => pieces[it.pid]);
+  dressing = { zoi: [], jupiter: [], juno: [] };
+  if (d && Array.isArray(d.items)) dressing.zoi = d.items;          // before the cats moved in
+  else if (d && d.items) Object.assign(dressing, d.items);
+  for (const k of DOLL_IDS) dressing[k] = (dressing[k] || []).filter(it => pieces[it.pid]);
+  doll = d && DOLLS[d.doll] ? d.doll : 'zoi';
+  wearing = dressing[doll];
 }
-const saveDressing = () => setMeta('dressing', { items: wearing });
+const saveDressing = () => { dressing[doll] = wearing; return setMeta('dressing', { doll, items: dressing }); };
+const fitOf = p => (p.fit && p.fit[doll]) || (doll === 'zoi' && p.x != null ? { x: p.x, y: p.y, w: p.w, rot: p.rot, z: p.z } : null);
 
 export async function render() {
   await load();
-  selected = null;
+  selected = null; busy = false;
   $('#view').innerHTML = `<div class="wrap page wide">
     ${pageTop()}
-    ${pageTitle('Looks', '04', 'Dress-up', 'Put something on her. Tap what she’s wearing to move it, pinch to fit.')}
+    ${pageTitle('Looks', '04', 'Dress-up', 'Put something on her. Tap what she’s wearing to move it, pinch to fit. Pull the string.')}
+    ${DOLL_DEFS}
     <div class="dress">
       <div class="dleft">
+        <div class="dpick" id="dpick"></div>
         <div id="stagebox"></div>
         <div class="dtools" id="dtools"></div>
         <div class="dlabel" id="dlabel"></div>
@@ -79,35 +60,47 @@ export async function render() {
         <div class="row"><label class="btn filebtn">Add a piece<input type="file" id="addp" accept="image/*" multiple></label><button class="btn ghost" id="saveL">Save the look</button><button class="btn ghost small" id="undress">Undress</button></div>
         <div class="sec"><span>Wardrobe</span><span id="wcount"></span></div>
         <div class="wardrobe" id="wardrobe"></div>
-        <div class="sec"><span>Look wall</span><span id="lcount"></span></div>
+        <div class="sec"><span>The shelf of boxed dolls</span><span id="lcount"></span></div>
         <div class="lookwall" id="wall"></div>
         <div id="oldboards"></div>
       </div>
     </div>
   </div>`;
-  drawStage(); drawWardrobe(); drawWall(); oldBoards();
+  drawPicker(); drawStage(); drawWardrobe(); drawWall(); oldBoards();
   $('#addp').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; addPieces(fs); };
-  $('#undress').onclick = () => { wearing = []; selected = null; saveDressing(); drawStage(); drawWardrobe(); };
+  $('#undress').onclick = () => { if (busy) return; wearing = []; selected = null; saveDressing(); drawStage(); drawWardrobe(); };
   $('#saveL').onclick = saveLook;
+}
+
+// ---------- who's dressing up ----------
+function drawPicker() {
+  $('#dpick').innerHTML = DOLL_IDS.map(id => `<button class="dp${id === doll ? ' on' : ''}" data-doll="${id}">${dollFace(id)}<span>${DOLLS[id].name}</span></button>`).join('');
+  $$('#dpick .dp').forEach(b => b.onclick = () => {
+    if (busy || b.dataset.doll === doll) return;
+    dressing[doll] = wearing;
+    doll = b.dataset.doll; wearing = dressing[doll]; selected = null;
+    saveDressing(); drawPicker(); drawStage('*'); drawWardrobe();
+  });
 }
 
 // ---------- the stage ----------
 function drawStage(pop) {
-  $('#stagebox').innerHTML = dollHTML(wearing, 'live' + (selected ? ' editing' : ''));
+  $('#stagebox').innerHTML = dollHTML(wearing, doll, 'live' + (selected ? ' editing' : ''));
   if (pop) { const el = $(`.dstage .worn[data-slot="${pop}"]`); if (el) el.classList.add('pop'); const w = $('.dstage .dwrap'); w.classList.add('hop'); }
-  bindStage();
+  bindStage(); bindPull();
   drawTools(); drawLabel();
 }
 function drawLabel() {
   const d = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  const on = ORDER.filter(s => wearing.some(it => it.slot === s)).map(s => SLOTS[s].label.toLowerCase());
+  const on = ORDER.filter(s => wearing.some(it => it.slot === s)).map(s => LABELS[s].toLowerCase());
+  const n = DOLLS[doll].name;
   $('#dlabel').innerHTML = on.length
-    ? `<i>Look</i>, ${d}.<br>${on.join(', ').replace(/^./, c => c.toUpperCase())}.<br>Worn by Zoi.`
-    : `<i>Zoi</i>, in her slip.<br>Waiting for something good.`;
+    ? `<i>Look</i>, ${d}.<br>${on.join(', ').replace(/^./, c => c.toUpperCase())}.<br>Worn by ${n}.`
+    : `<i>${n}</i>, ${DOLLS[doll].bare}`;
 }
 function drawTools() {
   const it = wearing.find(i => i.slot === selected);
-  $('#dtools').innerHTML = it ? `<span class="kicker">${SLOTS[it.slot].label}</span>
+  $('#dtools').innerHTML = it ? `<span class="kicker">${LABELS[it.slot]}</span>
     <button class="round" data-t="smaller" aria-label="Smaller">−</button><button class="round" data-t="bigger" aria-label="Bigger">+</button>
     <button class="round" data-t="left" aria-label="Turn left">↺</button><button class="round" data-t="right" aria-label="Turn right">↻</button>
     <button class="btn ghost small" data-t="front">Front</button><button class="btn ghost small" data-t="back">Back</button>
@@ -135,7 +128,7 @@ function resize(it, w) {
 // the piece remembers how it sat, so next time it goes on the same way
 function remember(it) {
   const p = pieces[it.pid]; if (!p) return;
-  Object.assign(p, { x: it.x, y: it.y, w: it.w, rot: it.rot || 0, z: it.z });
+  p.fit = { ...(p.fit || {}), [doll]: { x: it.x, y: it.y, w: it.w, rot: it.rot || 0, z: it.z } };
   db.put('pieces', p); saveDressing();
 }
 
@@ -145,6 +138,7 @@ function bindStage() {
   const unit = () => SHEET.w / stage.getBoundingClientRect().width;
   const live = it => { const el = $(`.dstage .worn[data-slot="${it.slot}"]`); if (el) el.style.cssText = itemStyle(it); };
   stage.addEventListener('pointerdown', e => {
+    if (busy || e.target.closest('.pull')) return;
     const w = e.target.closest('.worn');
     if (!selected && !w) return; // let a finger on the empty doll scroll the page
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -190,11 +184,11 @@ function bindStage() {
 
 // ---------- wearing ----------
 function wear(pid) {
-  const p = pieces[pid]; if (!p) return;
+  const p = pieces[pid]; if (!p || busy) return;
   const drop = [p.slot, ...(CLASH[p.slot] || [])];
   wearing = wearing.filter(it => !drop.includes(it.slot));
-  const d = SLOTS[p.slot];
-  const it = { pid, slot: p.slot, x: p.x ?? d.x, y: p.y ?? d.y, w: p.w ?? d.w, rot: p.rot || 0, z: p.z ?? d.z };
+  const d = DOLLS[doll].slots[p.slot], f = fitOf(p) || {};
+  const it = { pid, slot: p.slot, x: f.x ?? d.x, y: f.y ?? d.y, w: f.w ?? d.w, rot: f.rot || 0, z: f.z ?? d.z };
   wearing.push(it);
   saveDressing(); drawStage(p.slot); drawWardrobe();
 }
@@ -208,7 +202,7 @@ function takeOff(slot) {
 function drawWardrobe() {
   const list = Object.values(pieces).sort((a, b) => ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot) || a.created - b.created);
   $('#wcount').textContent = `(${list.length})`;
-  $('#wardrobe').innerHTML = list.length ? list.map(p => `<button class="wpiece${wearing.some(it => it.pid === p.id) ? ' on' : ''}" data-id="${p.id}"><img src="${blobURL(p.img)}" alt="" draggable="false"><span>${SLOTS[p.slot].label}</span></button>`).join('')
+  $('#wardrobe').innerHTML = list.length ? list.map(p => `<button class="wpiece${wearing.some(it => it.pid === p.id) ? ' on' : ''}" data-id="${p.id}"><img src="${blobURL(p.img)}" alt="" draggable="false"><span>${LABELS[p.slot]}</span></button>`).join('')
     : '<p class="empty">Nothing in here yet. Add a cut-out (a PNG with a see-through background works best).</p>';
   $$('.wpiece').forEach(b => {
     let timer = null, long = false;
@@ -263,7 +257,7 @@ function whatIsIt(blob) {
     let picked = null;
     openSheet(`${sheetHead('What is it?')}
       <div class="whatimg"><img src="${URL.createObjectURL(blob)}" alt=""></div>
-      <div class="row" style="margin-top:14px">${ORDER.map(s => `<button class="chip" data-s="${s}">${SLOTS[s].label}</button>`).join('')}</div>`, el => {
+      <div class="row" style="margin-top:14px">${ORDER.map(s => `<button class="chip" data-s="${s}">${LABELS[s]}</button>`).join('')}</div>`, el => {
       $$('[data-s]', el).forEach(b => b.onclick = () => { picked = b.dataset.s; closeSheet(); });
       onSheetClose(() => setTimeout(() => res(picked), 0));
     });
@@ -272,53 +266,118 @@ function whatIsIt(blob) {
 
 function pieceSheet(id) {
   const p = pieces[id]; if (!p) return;
-  openSheet(`${sheetHead(SLOTS[p.slot].label)}
+  openSheet(`${sheetHead(LABELS[p.slot])}
     <div class="whatimg"><img src="${blobURL(p.img)}" alt=""></div>
     <div class="kicker" style="margin-top:14px">It’s a…</div>
-    <div class="row" style="margin-top:6px">${ORDER.map(s => `<button class="chip ${s === p.slot ? 'on' : ''}" data-s="${s}">${SLOTS[s].label}</button>`).join('')}</div>
+    <div class="row" style="margin-top:6px">${ORDER.map(s => `<button class="chip ${s === p.slot ? 'on' : ''}" data-s="${s}">${LABELS[s]}</button>`).join('')}</div>
     <div class="row" style="margin-top:18px"><button class="btn ghost" id="refit">Fit it again</button><button class="btn danger" id="rm">Out of the wardrobe</button></div>`, el => {
     $$('[data-s]', el).forEach(b => b.onclick = async () => {
       const was = wearing.find(it => it.pid === id);
-      Object.assign(p, { slot: b.dataset.s, x: undefined, y: undefined, w: undefined, rot: 0, z: undefined });
+      Object.assign(p, { slot: b.dataset.s, fit: {}, x: undefined, y: undefined, w: undefined, rot: 0, z: undefined });
       await db.put('pieces', p);
       if (was) { wearing = wearing.filter(it => it.pid !== id); wear(id); } else drawWardrobe();
       closeSheet();
     });
     $('#refit', el).onclick = async () => {
-      Object.assign(p, { x: undefined, y: undefined, w: undefined, rot: 0, z: undefined });
+      p.fit = { ...(p.fit || {}) }; delete p.fit[doll];
+      if (doll === 'zoi') Object.assign(p, { x: undefined, y: undefined, w: undefined, rot: 0, z: undefined });
       await db.put('pieces', p);
       if (wearing.some(it => it.pid === id)) { wearing = wearing.filter(it => it.pid !== id); wear(id); }
       closeSheet();
     };
     $('#rm', el).onclick = async () => {
-      if (!(await ask('Take this out of the wardrobe? Saved looks that wore it will go without.', 'Take it out', true))) return;
+      if (!(await ask('Take this out of the wardrobe? Boxed dolls that wore it will go without.', 'Take it out', true))) return;
       await db.del('pieces', id); delete pieces[id];
-      wearing = wearing.filter(it => it.pid !== id); saveDressing();
+      for (const k of DOLL_IDS) dressing[k] = dressing[k].filter(it => it.pid !== id);
+      wearing = dressing[doll]; saveDressing();
       drawStage(); drawWardrobe(); drawWall();
     };
   });
 }
 
-// ---------- the look wall ----------
+// ---------- pull the string ----------
+let lastLine = '';
+function say(text, ms = 2300) {
+  const el = $('.dstage.live .say'); if (!el) return;
+  el.textContent = text; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), ms);
+}
+function speak() {
+  const pool = DOLLS[doll].lines.filter(l => l !== lastLine);
+  lastLine = pool[Math.floor(Math.random() * pool.length)];
+  say(lastLine);
+  const w = $('.dstage.live .dwrap'); if (w) { w.classList.remove('hop'); void w.offsetWidth; w.classList.add('hop'); }
+}
+function bindPull() {
+  const el = $('.dstage.live .pull'); if (!el) return;
+  const ring = $('.ring', el);
+  el.addEventListener('pointerdown', e => {
+    if (busy) return;
+    e.preventDefault(); e.stopPropagation();
+    const y0 = e.clientY; let dy = 0;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    ring.style.transition = 'none';
+    const move = ev => { dy = Math.max(0, Math.min(40, ev.clientY - y0)); ring.style.transform = `translateY(${dy * 110 / el.getBoundingClientRect().height}px)`; };
+    const up = () => {
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      ring.style.transition = 'transform .5s cubic-bezier(.3,1.8,.5,1)'; ring.style.transform = '';
+      speak();
+    };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+}
+
+// ---------- the runway, then into a box ----------
+const wait = ms => new Promise(r => setTimeout(r, ms));
 async function saveLook() {
-  if (!wearing.length) { toast('Put something on her first.'); return; }
-  await db.put('outfits', { id: uid(), items: wearing.map(it => ({ ...it })) });
-  selected = null; drawStage();
-  toast('Hung on the wall.');
-  drawWall();
+  if (busy) return;
+  if (!wearing.length) { toast('Put something on first.'); return; }
+  busy = true; selected = null; drawStage();
+  const w = $('.dstage.live .dwrap');
+  w.classList.remove('hop'); void w.offsetWidth;
+  w.classList.add(DOLLS[doll].cat ? 'runway-cat' : 'runway');
+  if (DOLLS[doll].cat) setTimeout(() => say('*licks paw*', 1200), 1050);
+  else setTimeout(() => say('✦', 700), 1100);
+  await wait(2600);
+  const id = uid();
+  await db.put('outfits', { id, doll, items: wearing.map(it => ({ ...it })) });
+  busy = false; newest = id;
+  drawStage();
+  toast('Boxed and on the shelf.');
+  await drawWall();
+  const b = $(`.dollbox[data-id="${id}"]`); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function boxHTML(l, no, big) {
+  const d = DOLLS[l.doll] || DOLLS.zoi;
+  return `<div class="dollbox${big ? ' big' : ''}" style="--bc:${d.box};--bi:${d.boxInk}">
+    <div class="bh">Zagel</div>
+    <div class="win">${dollHTML(l.items, l.doll || 'zoi')}</div>
+    <div class="bf"><b>${d.name} doll</b><span>Look No. ${String(no).padStart(2, '0')}</span></div>
+    <div class="bc">Collect them all</div>
+  </div>`;
 }
 async function drawWall() {
-  const looks = (await db.all('outfits')).sort((a, b) => b.created - a.created);
+  const all = (await db.all('outfits')).sort((a, b) => a.created - b.created);
+  const no = {}, count = {};
+  for (const l of all) { const k = l.doll || 'zoi'; count[k] = (count[k] || 0) + 1; no[l.id] = count[k]; }
+  const looks = all.slice().reverse();
   $('#lcount').textContent = `(${looks.length})`;
-  $('#wall').innerHTML = looks.length ? looks.map(l => `<button class="lmini" data-id="${l.id}">${dollHTML(l.items)}<span>${new Date(l.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></button>`).join('')
-    : '<p class="empty">No looks on the wall yet.</p>';
+  $('#wall').innerHTML = looks.length ? looks.map(l => `<button class="lmini dollbox-b${l.id === newest ? ' new' : ''}" data-id="${l.id}">${boxHTML(l, no[l.id]).replace('class="dollbox', `data-id="${l.id}" class="dollbox`)}</button>`).join('')
+    : '<p class="empty">No dolls on the shelf yet. Dress one up and box her.</p>';
+  newest = null;
   $$('.lmini').forEach(b => b.onclick = async () => {
     const l = await db.get('outfits', b.dataset.id);
     openSheet(`${sheetHead(new Date(l.created).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}
-      <div class="lbig">${dollHTML(l.items)}</div>
-      <div class="row" style="margin-top:16px"><button class="btn" id="again">Wear it again</button><button class="btn danger" id="down">Take it down</button></div>`, el => {
-      $('#again', el).onclick = () => { wearing = l.items.filter(it => pieces[it.pid]).map(it => ({ ...it })); selected = null; saveDressing(); closeSheet(); drawStage(); drawWardrobe(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-      $('#down', el).onclick = async () => { if (await ask('Take this look off the wall?', 'Take it down', true)) { await db.del('outfits', l.id); drawWall(); } };
+      ${boxHTML(l, no[l.id], true)}
+      <div class="row" style="margin-top:16px;justify-content:center"><button class="btn" id="again">Unbox it</button><button class="btn danger" id="down">Take it off the shelf</button></div>`, el => {
+      $('#again', el).onclick = () => {
+        dressing[doll] = wearing;
+        doll = DOLLS[l.doll] ? l.doll : 'zoi';
+        wearing = l.items.filter(it => pieces[it.pid]).map(it => ({ ...it })); selected = null;
+        saveDressing(); closeSheet(); drawPicker(); drawStage('*'); drawWardrobe(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      $('#down', el).onclick = async () => { if (await ask('Take this doll off the shelf?', 'Take it off', true)) { await db.del('outfits', l.id); drawWall(); } };
     });
   });
 }
