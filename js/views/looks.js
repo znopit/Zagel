@@ -81,10 +81,11 @@ export async function render() {
         <div class="wardrobe" id="wardrobe"></div>
         <div class="sec"><span>Look wall</span><span id="lcount"></span></div>
         <div class="lookwall" id="wall"></div>
+        <div id="oldboards"></div>
       </div>
     </div>
   </div>`;
-  drawStage(); drawWardrobe(); drawWall();
+  drawStage(); drawWardrobe(); drawWall(); oldBoards();
   $('#addp').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; addPieces(fs); };
   $('#undress').onclick = () => { wearing = []; selected = null; saveDressing(); drawStage(); drawWardrobe(); };
   $('#saveL').onclick = saveLook;
@@ -320,4 +321,24 @@ async function drawWall() {
       $('#down', el).onclick = async () => { if (await ask('Take this look off the wall?', 'Take it down', true)) { await db.del('outfits', l.id); drawWall(); } };
     });
   });
+}
+
+// The drawing boards from the old Looks are still in storage until Zoi clears them.
+function bytes(v) {
+  if (v instanceof Blob) return v.size;
+  if (Array.isArray(v)) return v.reduce((n, x) => n + bytes(x), 0);
+  if (v && typeof v === 'object') return Object.values(v).reduce((n, x) => n + bytes(x), 0);
+  return typeof v === 'string' ? v.length : 8;
+}
+async function oldBoards() {
+  const boards = await db.all('looks');
+  const box = $('#oldboards'); if (!box) return;
+  if (!boards.length) { box.innerHTML = ''; return; }
+  const mb = (bytes(boards) / 1048576).toFixed(1);
+  box.innerHTML = `<p class="note" style="margin-top:28px">${boards.length} old drawing ${boards.length === 1 ? 'board is' : 'boards are'} still kept from the old Looks (about ${mb} MB). <button class="btn ghost small" id="clearold" style="margin-left:6px">Clear them</button></p>`;
+  $('#clearold').onclick = async () => {
+    if (!(await ask(`Delete the ${boards.length} old drawing ${boards.length === 1 ? 'board' : 'boards'} for good?`, 'Delete', true))) return;
+    await db.clear('looks');
+    toast('Cleared.'); oldBoards();
+  };
 }
