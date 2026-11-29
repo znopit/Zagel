@@ -64,6 +64,9 @@ body.night.onhome .roadbox{padding-top:120px}
 .crt{cursor:pointer}
 .crt .bob{transform-box:fill-box;transform-origin:50% 100%}
 .crt.hop .bob{animation:hop .42s cubic-bezier(.3,1.6,.5,1)}
+/* the night full forms are much taller, so they jump higher to read as the same hop */
+.crt.hop .nf{animation-name:hopbig}
+@keyframes hopbig{0%{transform:none}30%{transform:translateY(-26px) scale(.95,1.06) rotate(-3deg)}60%{transform:scale(1.04,.95) rotate(2deg)}100%{transform:none}}
 @keyframes hop{0%{transform:none}30%{transform:translateY(-14px) scale(.96,1.05) rotate(-4deg)}60%{transform:scale(1.05,.95) rotate(2deg)}100%{transform:none}}
 .eyes{transform-box:fill-box;transform-origin:50% 50%}
 .eyes.blink{animation:blink .22s ease-in-out}

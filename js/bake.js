@@ -95,9 +95,13 @@ export function bakeNight(road) {
           const glowGroups = nf.querySelectorAll('[filter="url(#zglow)"]');
           if (!glowGroups.length) return;
           const b = box([...glowGroups], .4); if (!b) return;
-          const key = 'n:' + k + scale.toFixed(2);
-          if (!cache.has(key)) cache.set(key, paint([...glowGroups].map(x => { const c = cloneStyled(x); c.setAttribute('filter', 'url(#zglow)'); return c.outerHTML; }).join(''), b, scale, defs));
+          // Full forms never blink, so the whole monster becomes one picture (sharp, at full screen
+          // resolution) and the live, grain-filtered version steps aside: a hop then just moves a picture.
+          const sharp = Math.min(window.devicePixelRatio || 1, 3) * (road.getScreenCTM()?.a || 1);
+          const key = 'n:' + k + sharp.toFixed(2);
+          if (!cache.has(key)) cache.set(key, paint([...glowGroups].map(x => { const c = cloneStyled(x); c.setAttribute('filter', 'url(#zglow)'); return c.outerHTML; }).join(''), b, sharp, defs));
           place(glowGroups[0].parentNode, b, await cache.get(key), 'glow');
+          setTimeout(() => glowGroups.forEach(x => { x.style.display = 'none'; }), 700);
         });
       }
     }
