@@ -22,7 +22,7 @@ const itemStyle = it => {
   const p = pieces[it.pid]; const h = it.w * (p ? p.ar : 1);
   return `left:${((it.x - it.w / 2 - SHEET.x) / SHEET.w * 100).toFixed(3)}%;top:${((it.y - SHEET.y) / SHEET.h * 100).toFixed(3)}%;width:${(it.w / SHEET.w * 100).toFixed(3)}%;height:${(h / SHEET.h * 100).toFixed(3)}%;z-index:${it.z};transform:rotate(${(it.rot || 0).toFixed(1)}deg)`;
 };
-const PULL = `<button class="pull" aria-label="Pull the string"><svg viewBox="0 0 42 110"><path d="M4 0 C2 30 26 46 24 78" stroke="#8A857A" stroke-width="1.6" fill="none"/><g class="ring"><path d="M24 78 v4" stroke="#8A857A" stroke-width="1.6"/><circle cx="24" cy="92" r="9" fill="none" stroke="#C9A45C" stroke-width="3.2"/></g></svg></button>`;
+const PULL = `<button class="pull" aria-label="Pull the string"><svg viewBox="0 0 42 110"><path d="M21 0 C19 30 23 52 21 80" stroke="#8A857A" stroke-width="1.6" fill="none"/><g class="ring"><path d="M21 80 v3" stroke="#8A857A" stroke-width="1.6"/><circle cx="21" cy="93" r="9" fill="none" stroke="#C9A45C" stroke-width="3.2"/></g></svg></button>`;
 export function dollHTML(items, who = 'zoi', cls = '') {
   const live = cls.includes('live');
   return `<div class="dstage ${cls}"><div class="dwrap">${dollBody(who)}${items.filter(it => pieces[it.pid]).map(it =>
@@ -340,7 +340,8 @@ async function saveLook() {
   else setTimeout(() => say('✦', 700), 1100);
   await wait(2600);
   const id = uid();
-  await db.put('outfits', { id, doll, items: wearing.map(it => ({ ...it })) });
+  const items = wearing.map(it => ({ ...it }));
+  await db.put('outfits', { id, doll, items, ...(await boxColor(items) || {}) });
   busy = false; newest = id;
   drawStage();
   toast('Boxed and on the shelf.');
@@ -348,9 +349,34 @@ async function saveLook() {
   const b = $(`.dollbox[data-id="${id}"]`); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+// The box takes the colour that covers the most of the outfit.
+async function boxColor(items) {
+  const W = 120, H = 244, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d'); const k = W / SHEET.w;
+  for (const it of items.slice().sort((a, b) => a.z - b.z)) {
+    const p = pieces[it.pid]; if (!p) continue;
+    try {
+      const img = await loadImage(blobURL(p.img));
+      ctx.drawImage(img, (it.x - it.w / 2 - SHEET.x) * k, (it.y - SHEET.y) * k, it.w * k, it.w * p.ar * k);
+    } catch (e) {}
+  }
+  let d; try { d = ctx.getImageData(0, 0, W, H).data; } catch (e) { return null; }
+  const bins = new Map();
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 160) continue;
+    const key = (d[i] >> 5) << 6 | (d[i + 1] >> 5) << 3 | (d[i + 2] >> 5);
+    const b = bins.get(key) || [0, 0, 0, 0]; b[0]++; b[1] += d[i]; b[2] += d[i + 1]; b[3] += d[i + 2]; bins.set(key, b);
+  }
+  let best = null; for (const b of bins.values()) if (!best || b[0] > best[0]) best = b;
+  if (!best) return null;
+  const [r, g, bl] = [best[1] / best[0], best[2] / best[0], best[3] / best[0]].map(Math.round);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * bl) / 255;
+  return { bc: '#' + [r, g, bl].map(v => v.toString(16).padStart(2, '0')).join(''), bi: lum < 0.5 ? '#EEEBE3' : '#141414' };
+}
+
 function boxHTML(l, no, big) {
   const d = DOLLS[l.doll] || DOLLS.zoi;
-  return `<div class="dollbox${big ? ' big' : ''}" style="--bc:${d.box};--bi:${d.boxInk}">
+  return `<div class="dollbox${big ? ' big' : ''}" style="--bc:${l.bc || d.box};--bi:${l.bi || d.boxInk}">
     <div class="bh">Zagel</div>
     <div class="win">${dollHTML(l.items, l.doll || 'zoi')}</div>
     <div class="bf"><b>${d.name} doll</b><span>Look No. ${String(no).padStart(2, '0')}</span></div>
@@ -359,6 +385,7 @@ function boxHTML(l, no, big) {
 }
 async function drawWall() {
   const all = (await db.all('outfits')).sort((a, b) => a.created - b.created);
+  for (const l of all) if (!l.bc) { const c = await boxColor(l.items); if (c) { Object.assign(l, c); const cr = l.created; await db.put('outfits', l); l.created = cr; } }
   const no = {}, count = {};
   for (const l of all) { const k = l.doll || 'zoi'; count[k] = (count[k] || 0) + 1; no[l.id] = count[k]; }
   const looks = all.slice().reverse();
