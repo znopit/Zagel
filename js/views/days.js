@@ -55,17 +55,16 @@ async function draw() {
 
     <div class="row" style="margin-top:22px">
       <button class="btn" id="feed">${byKey[dayKey()] ? 'Today’s seed' : 'Feed today’s seed'}</button>
-      <label class="btn ghost" id="other">Another day <input type="date" id="pick" min="2026-01-01" max="${dayKey()}" style="opacity:0;width:1px;height:1px;position:absolute"></label>
+      <button class="btn ghost" id="other">Another day</button>
     </div>
 
     <div class="yearnav"><button class="round" id="py" aria-label="Previous year" style="${year <= START_YEAR ? 'visibility:hidden' : ''}">←</button><b>${year}</b><button class="round" id="ny" aria-label="Next year" style="${year >= new Date().getFullYear() ? 'visibility:hidden' : ''}">→</button></div>
     <div class="mural" id="mural">${MONTHS.map((m, i) => `<div class="month" data-m="${i}"><span class="ml">${String(i + 1).padStart(2, '0')} ${m} · <span class="cnt">0</span></span></div>`).join('')}</div>
-    <p class="note">Poke a creature to see where it came from.</p>
+    <p class="note">Tap a creature for its day, a month for its calendar.</p>
   </div>`;
 
   $('#feed').onclick = () => editDay(dayKey());
-  $('#pick').addEventListener('change', e => { if (e.target.value) editDay(e.target.value); });
-  $('#other').onclick = () => { const p = $('#pick'); if (p.showPicker) { try { p.showPicker(); } catch (e) {} } };
+  $('#other').onclick = () => { const n = new Date(); openMonth(n.getFullYear(), n.getMonth()); };
   $('#py').onclick = () => { if (year > START_YEAR) { year--; draw(); } };
   $('#ny').onclick = () => { if (year < new Date().getFullYear()) { year++; draw(); } };
   mural(byKey);
@@ -76,31 +75,35 @@ async function mural(byKey) {
   for (let m = 0; m < 12; m++) {
     const cell = $(`.month[data-m="${m}"]`);
     if (!cell) return;
+    cell.onclick = () => openMonth(year, m);
     $$('img', cell).forEach(i => i.remove());
     const list = days.filter(d => +d.id.slice(5, 7) === m + 1).sort((a, b) => a.id < b.id ? -1 : 1);
     const items = [];
     list.forEach(d => d.tags.forEach(t => items.push({ d, t })));
     $('.cnt', cell).textContent = items.length;
     const pts = [];
+    // the busier the month, the smaller each creature, so a full month is dense but never overflows
+    const shrink = Math.max(0.52, Math.min(1, Math.sqrt(14 / Math.max(items.length, 1))));
+    const sx = 0.16 - (1 - shrink) * 0.12, sy = 0.3 - (1 - shrink) * 0.12;
     for (const it of items) {
       const r = rng(hash(it.d.id + it.t));
       let best = null, bd = -1;
       for (let c = 0; c < 12; c++) {
-        const p = [0.16 + r() * 0.68, 0.3 + r() * 0.56];
+        const p = [sx + r() * (1 - sx * 2), sy + r() * (0.86 + (1 - shrink) * 0.08 - sy)];
         let dist = 9;
         pts.forEach(q => { dist = Math.min(dist, Math.hypot(p[0] - q[0], p[1] - q[1])); });
         if (dist > bd) { bd = dist; best = p; }
       }
       pts.push(best);
       const img = document.createElement('img');
-      const size = 24 + r() * 8;
+      const size = (24 + r() * 8) * shrink;
       img.style.width = img.style.height = `${size}%`;
       img.style.left = `calc(${(best[0] * 100).toFixed(1)}% - ${size / 2}%)`;
       img.style.top = `calc(${(best[1] * 100).toFixed(1)}% - ${size / 2}%)`;
       img.style.transform = `rotate(${((r() - .5) * 24).toFixed(1)}deg)`;
       img.alt = `${LABEL[it.t]}, ${niceDate(it.d.id)}`;
       spriteURL(it.t).then(u => { img.src = u; });
-      img.onclick = () => showDay(it.d);
+      img.onclick = e => { e.stopPropagation(); showDay(it.d); };
       cell.appendChild(img);
     }
   }
@@ -135,5 +138,32 @@ async function editDay(key) {
     $$('.tagbtn', el).forEach(b => b.onclick = () => { b.classList.toggle('on'); save(); });
     $('#note', el).addEventListener('input', save);
     onSheetClose(async () => { await save(); year = +key.slice(0, 4); draw(); });
+  });
+}
+
+// A month as a calendar: which days were fed, which went hungry.
+async function openMonth(y, m) {
+  const now = new Date(), today = dayKey();
+  const all = Object.fromEntries((await db.all('days')).map(d => [d.id, d]));
+  const first = new Date(y, m, 1), n = new Date(y, m + 1, 0).getDate();
+  const lead = (first.getDay() + 6) % 7; // weeks start on Monday
+  const canBack = y > START_YEAR || m > 0, canFwd = y < now.getFullYear() || m < now.getMonth();
+  let fed = 0, cells = '';
+  for (let i = 0; i < lead; i++) cells += '<span class="cd blank"></span>';
+  for (let d = 1; d <= n; d++) {
+    const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const rec = all[key], future = key > today;
+    if (rec && rec.tags.length) fed++;
+    cells += `<button class="cd${rec ? ' fed' : ''}${key === today ? ' today' : ''}" data-k="${key}" ${future ? 'disabled' : ''}>
+      <span class="dn">${d}</span>${rec ? `<span class="ci">${rec.tags.slice(0, 4).map(t => `<img data-t="${t}" alt="">`).join('')}</span>${rec.tags.length > 4 ? `<span class="more">+${rec.tags.length - 4}</span>` : ''}` : ''}
+    </button>`;
+  }
+  openSheet(`${sheetHead(`${MONTHS[m]} ${y}`)}
+    <div class="calnav"><button class="round" id="cm-p" aria-label="Previous month" ${canBack ? '' : 'style="visibility:hidden"'}>←</button><span class="kicker">${fed} of ${n} days fed</span><button class="round" id="cm-n" aria-label="Next month" ${canFwd ? '' : 'style="visibility:hidden"'}>→</button></div>
+    <div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="wd">${w}</span>`).join('')}${cells}</div>`, el => {
+    $$('img[data-t]', el).forEach(i => spriteURL(i.dataset.t).then(u => { i.src = u; }));
+    $$('.cd[data-k]', el).forEach(b => b.onclick = () => { const k = b.dataset.k; all[k] ? showDay(all[k]) : editDay(k); });
+    $('#cm-p', el).onclick = () => openMonth(m ? y : y - 1, m ? m - 1 : 11);
+    $('#cm-n', el).onclick = () => openMonth(m < 11 ? y : y + 1, m < 11 ? m + 1 : 0);
   });
 }

@@ -1,6 +1,7 @@
 import { ROAD } from './art.js';
 import { db, getMeta } from './db.js';
 import { $, $$, esc, niceDate, pageTop, blobURL } from './ui.js';
+import { bakeNight } from './bake.js';
 
 export const MODE_BTN = `<button class="round mode" type="button" aria-label="Switch to night"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 13.5 7 7 0 1 1 -5 -13.5z"/><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg></button>`;
 
@@ -47,6 +48,10 @@ export async function renderHome() {
 
   await applyDrawings();
   setupWalker();
+  const road = $('.road:not(.movers)');
+  bakeNight(road);
+  const mo = new MutationObserver(() => { if (!document.body.contains(road)) return mo.disconnect(); bakeNight(road); });
+  mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   placeCats();
   const t = setInterval(placeCats, 60000); cleanup.push(() => clearInterval(t));
   shelfTop();
@@ -154,12 +159,16 @@ async function cauldronBubble() {
     const box = $('#roadbox'), c = $('#crt-cauldron');
     if (!box || !c) return;
     const br = box.getBoundingClientRect(), cr = c.getBoundingClientRect();
-    const b = document.createElement('div');
-    b.className = 'bubble';
-    b.innerHTML = `${esc(t.text.length > 120 ? t.text.slice(0, 118) + '…' : t.text)}<small>${niceDate(t.created, true)} · tap to pop</small>`;
-    b.style.left = Math.max(0, cr.left - br.left + cr.width * 0.45) + 'px';
-    b.style.top = Math.max(0, cr.top - br.top - 70) + 'px';
+    // the same round soap bubble as inside the Cauldron, sized by how much was said
+    const d = Math.round(Math.max(92, Math.min(124, 44 + Math.sqrt(t.text.length) * 10)));
+    const b = document.createElement('button');
+    b.className = 'soap homesoap';
+    b.style.setProperty('--d', d + 'px'); b.style.setProperty('--du', '6s'); b.style.setProperty('--dl', '0s'); b.style.setProperty('--dx', '6px');
+    b.innerHTML = `<span class="st">${esc(t.text)}</span>`;
+    b.setAttribute('aria-label', `${t.text}, ${niceDate(t.created, true)}. Tap to pop.`);
+    b.style.left = Math.min(br.width - d, Math.max(0, cr.left - br.left + cr.width * 0.5 - d * 0.5)) + 'px';
+    b.style.top = Math.max(0, cr.top - br.top - d * 0.95) + 'px';
     box.appendChild(b);
-    b.onclick = () => { b.classList.add('pop'); setTimeout(() => b.remove(), 260); };
+    b.onclick = () => { b.classList.add('popping'); setTimeout(() => b.remove(), 280); };
   }, 1400);
 }

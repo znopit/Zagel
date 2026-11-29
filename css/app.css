@@ -100,7 +100,12 @@ body.night .ff{animation:ff 2.8s ease-in-out infinite}
 body.night .rvs{stroke-dasharray:1 22;animation:flow 3.5s linear infinite}
 body.night .rvs2{animation-duration:5s;stroke-dasharray:1 31}
 @keyframes flow{to{stroke-dashoffset:-110}}
-body.night .crt .bob:not(.nf){filter:url(#zglow)}
+/* night glows are pre-painted pictures (js/bake.js); the live filter would repaint on every scroll */
+.road [filter="url(#zglow)"]{filter:none}
+.road .glow{display:none}
+body.night .road .glow{display:inline}
+.road .glow,.road .baked{opacity:0;transition:opacity .6s}
+.road .glow.in,.road .baked.in{opacity:1}
 body.night .road [stroke="#2E2C29"]{stroke:#C9D2FF}
 body.night .road [fill="#EEEBE3"]{fill:#090B16}
 body.night .road [stroke="#DCCBA2"]{stroke:#1A1D33}
@@ -347,3 +352,24 @@ body.riso .btn.ghost{background:transparent;color:#F3EEF8;border-color:#F3EEF8}
 .pk.on{border-color:var(--ink)}
 .pk.any{font-family:var(--display);font-weight:600;font-size:24px;border:1px dashed var(--hair)}
 .pk.any.on{border:1px solid var(--ink)}
+
+/* the thought that floats up on the road */
+.homesoap{position:absolute;z-index:5;font-size:11.5px!important;background-color:rgba(238,235,227,.86)!important;animation:soapin .5s ease-out both,soapfloat var(--du) ease-in-out .5s infinite alternate}
+.homesoap.popping{animation:popit .28s forwards}
+@keyframes soapin{from{transform:scale(.3);opacity:0}}
+body.night .homesoap{color:#EEF0FF;border-color:#C6FF3D;background-color:rgba(9,11,22,.82)!important}
+
+/* Days: month calendar */
+.calnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{text-align:center;font-size:11px;letter-spacing:.06em;color:var(--faint);padding-bottom:4px}
+.cd{-webkit-appearance:none;appearance:none;background:none;border:1px solid var(--hair);aspect-ratio:1/1.15;padding:3px;display:flex;flex-direction:column;align-items:stretch;min-width:0;position:relative;color:var(--ink)}
+.cd.blank{border:0}
+.cd[disabled]{opacity:.3}
+.cd.fed{background:var(--paper-2);border-color:var(--paper-2)}
+.cd.today{border-color:var(--ink)}
+.cd .dn{font-size:11px;line-height:1;text-align:left}
+.cd .ci{flex:1;display:grid;grid-template-columns:1fr 1fr;place-items:center;gap:0}
+.cd .ci img{width:100%;max-width:26px;aspect-ratio:1;mix-blend-mode:multiply}
+.cd .more{position:absolute;right:3px;bottom:2px;font-size:9px;color:var(--muted)}
+.month{cursor:pointer}
