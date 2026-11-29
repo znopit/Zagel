@@ -1,7 +1,8 @@
 // Zagel local storage: everything lives in IndexedDB on this device.
 const DB_NAME = 'zagel';
-const DB_VERSION = 1;
-export const STORES = ['days', 'parties', 'wishes', 'looks', 'thoughts', 'books', 'spells', 'creatures', 'meta'];
+const DB_VERSION = 2;
+// v2 adds the dress-up wardrobe (pieces) and saved outfits; old 'looks' boards are kept as they were.
+export const STORES = ['days', 'parties', 'wishes', 'looks', 'thoughts', 'books', 'spells', 'creatures', 'meta', 'pieces', 'outfits'];
 
 let dbp = null;
 function open() {
@@ -114,7 +115,7 @@ async function decode(v) {
 // Sections as they appear on the road, and which drawers each one owns.
 export const SECTIONS = [
   ['days', 'Days', ['days']], ['hat', 'Party Hat', ['parties']], ['wishes', 'Wishes', ['wishes']],
-  ['looks', 'Looks', ['looks']], ['cauldron', 'Cauldron', ['thoughts']], ['shelf', 'Shelf', ['books']],
+  ['looks', 'Looks', ['pieces', 'outfits', 'looks']], ['cauldron', 'Cauldron', ['thoughts']], ['shelf', 'Shelf', ['books']],
   ['grimoire', 'Grimoire', ['spells', 'creatures']],
 ];
 export async function exportAll(only) {
