@@ -13,6 +13,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--paper);color:var(--ink);transition:background-color .6s,color .6s}
+html.instant,html.instant body,html.instant .roadbox{transition:none!important}
 body{font-family:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;-webkit-tap-highlight-color:transparent;min-height:100vh}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}

@@ -3,7 +3,7 @@ import { closeSheet, openMenu } from './ui.js';
 import { renderHome } from './home.js';
 
 // Bump together with VERSION in sw.js.
-export const VERSION = '11';
+export const VERSION = '12';
 export const BUILT = '29 Nov 2026';
 
 document.getElementById('defs').innerHTML = DEFS;
@@ -65,11 +65,16 @@ async function route() {
   document.body.classList.remove('riso');
   window.dispatchEvent(new Event('zagel:leave'));
   const fn = routes[name] || routes[''];
+  // Going between pages swaps the palette at once; only the moon button fades day into night.
+  // (A fade here repaints every multiply-blended creature on the Days mural, frame after frame.)
+  const html = document.documentElement;
+  html.classList.add('instant');
   document.body.classList.toggle('onhome', !routes[name] || name === '');
   await fn(arg);
   applyChrome();
   if (lastRoute !== name) window.scrollTo(0, name === '' && window.__roadY ? window.__roadY : 0);
   lastRoute = name;
+  requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('instant')));
 }
 window.addEventListener('hashchange', route);
 route();
