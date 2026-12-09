@@ -100,13 +100,14 @@ const ROOMS = {
     const counts = {};
     for (const [k, , stores] of SECTIONS) { let n = 0; for (const st of stores) n += (await db.all(st)).filter(r => !r.builtin).length; counts[k] = n; }
     openSheet(`${sheetHead('Teleport')}<p class="intro">A teleport spell for your other iPhone or iPad. Pick what goes through, cast it, and AirDrop the file. On the other side: save it, open Zagel → Home → Restore, pick the file, then add it or replace.</p>
-      <div class="row" style="margin-top:16px">${SECTIONS.map(([k, t]) => `<button class="chip on" data-s="${k}">${t} <small>${counts[k]}</small></button>`).join('')}</div>
+      <div class="row" style="margin-top:16px">${SECTIONS.map(([k, t]) => `<button class="chip" data-s="${k}">${t} <small>${counts[k]}</small></button>`).join('')}</div>
       <div class="row" style="margin-top:18px"><button class="btn" id="sd">Cast it</button><button class="btn ghost small" id="sall">None</button></div>`, el => {
       const chips = $$('[data-s]', el);
       chips.forEach(c => c.onclick = () => { c.classList.toggle('on'); sync(); });
       const sync = () => { const any = chips.some(c => c.classList.contains('on')); $('#sall', el).textContent = any ? 'None' : 'All'; $('#sd', el).disabled = !any; $('#sd', el).style.opacity = any ? 1 : .35; };
       $('#sall', el).onclick = () => { const any = chips.some(c => c.classList.contains('on')); chips.forEach(c => c.classList.toggle('on', !any)); sync(); };
       $('#sd', el).onclick = () => teleport(chips.filter(c => c.classList.contains('on')).map(c => c.dataset.s));
+      sync();
     });
   },
   night: () => {
