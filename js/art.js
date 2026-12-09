@@ -336,26 +336,19 @@ export const ROAD = `<svg class="road" viewBox="0 0 400 1490" role="img" aria-la
     <!-- 06 Shelf -->
     <g class="crt" data-k="shelf" transform="translate(305 960)">
       <rect class="hit" x="-66" y="-90" width="132" height="215"/>
-      <g class="bob"><g filter="url(#pencil)" stroke="#1E1C1F" stroke-width="1.6" stroke-linejoin="round">
-        <!-- the hoarding cupboard, small: cream body, black lines, green slit eyes, teeth, claw feet -->
-        <path d="M-40 48 C-40 60 -50 62 -52 70 L-44 70 C-42 64 -34 62 -32 48 Z M40 48 C40 60 50 62 52 70 L44 70 C42 64 34 62 32 48 Z" fill="#1E1C1F"/>
-        <path d="M-52 -40 Q0 -92 52 -40 L52 52 L-52 52 Z" fill="#F4ECDD"/>
-        <path d="M-52 -40 Q0 -92 52 -40" fill="none" stroke-width="3"/>
-        <ellipse cx="-17" cy="-44" rx="13" ry="10" fill="#FFF8E8"/><ellipse cx="17" cy="-44" rx="13" ry="10" fill="#FFF8E8"/>
-        <g class="eyes"><circle cx="-17" cy="-43" r="6" fill="#8FB27F" stroke="none"/><circle cx="17" cy="-43" r="6" fill="#8FB27F" stroke="none"/>
-        <ellipse cx="-17" cy="-43" rx="1.7" ry="4.6" fill="#141414" stroke="none"/><ellipse cx="17" cy="-43" rx="1.7" ry="4.6" fill="#141414" stroke="none"/></g>
-        <path d="M-31 -48 Q-17 -53 -3 -48 M3 -48 Q17 -53 31 -48" fill="none" stroke-width="2.4"/>
-        <line x1="-52" y1="-28" x2="52" y2="-28"/>
-        <line x1="-46" y1="-6" x2="46" y2="-6" stroke-width="2.2"/><line x1="-46" y1="18" x2="46" y2="18" stroke-width="2.2"/>
-        <g stroke-width="0.8">
-          <rect x="-40" y="-22" width="6" height="16" rx="2" fill="#F2C9C2"/><rect x="-32" y="-24" width="5" height="18" rx="2" fill="#BFD6E6"/><rect x="-24" y="-20" width="9" height="14" rx="3" fill="#F0D9A8"/>
-          <rect x="-6" y="-20" width="3" height="14" fill="#C8323A"/><rect x="-1" y="-20" width="3" height="14" fill="#C8323A"/><rect x="4" y="-20" width="3" height="14" fill="#C8323A"/><rect x="9" y="-20" width="3" height="14" fill="#C8323A"/>
-          <ellipse cx="26" cy="-9" rx="8" ry="3.5" fill="#EBA3A8"/><ellipse cx="38" cy="-9" rx="6" ry="3" fill="#EAD2B8"/>
-          <path d="M-42 17 Q-44 4 -34 4 Q-24 4 -26 17 Z" fill="#E6D3B2"/><path d="M-22 17 Q-24 6 -15 6 Q-6 6 -8 17 Z" fill="#E8C3B4"/><rect x="0" y="8" width="10" height="9" rx="2" fill="#E9A9A0"/>
-          <rect x="16" y="2" width="5" height="16" fill="#E2553A"/><rect x="21" y="4" width="5" height="14" fill="#E2553A"/><rect x="26" y="1" width="5" height="17" fill="#EDB43A"/><rect x="31" y="3" width="5" height="15" fill="#8FB27F"/><rect x="36" y="2" width="5" height="16" fill="#6E86C7"/>
-        </g>
-        <rect x="-48" y="26" width="96" height="20" rx="3" fill="#1E1C1F"/>
-        <path d="M-40 30 L-36 38 L-32 30 M-26 30 L-22 38 L-18 30 M-12 30 L-8 38 L-4 30 M4 30 L8 38 L12 30 M18 30 L22 38 L26 30 M32 30 L36 38 L40 30" fill="#FFF8E8" stroke="none"/>
+      <g class="bob"><g class="shelf-ink" filter="url(#pencil)" stroke="#2E2C29" stroke-width="1.3" stroke-linejoin="round">
+        <!-- the hoarding cupboard, in the road's own language: big flat shapes, thin pencil line, googly eyes -->
+        <line x1="-34" y1="52" x2="-40" y2="64"/><line x1="34" y1="52" x2="40" y2="64"/>
+        <path d="M-46 64 L-40 64 L-36 67 M46 64 L40 64 L36 67" fill="none"/>
+        <path d="M-48 -38 Q0 -82 48 -38 L48 52 L-48 52 Z" fill="#F4ECDD"/>
+        <rect x="-40" y="-14" width="30" height="20" fill="#F3C6D3"/><rect x="-6" y="-18" width="18" height="24" fill="#E2553A"/><rect x="16" y="-10" width="24" height="16" fill="#CADBF2"/>
+        <line x1="-48" y1="6" x2="48" y2="6"/>
+        <rect x="-40" y="10" width="20" height="16" fill="#F2DDA8"/><rect x="-16" y="12" width="32" height="14" fill="#86C97E"/><rect x="20" y="8" width="20" height="18" fill="#D9CCE8"/>
+        <line x1="-48" y1="26" x2="48" y2="26"/>
+        <rect x="-48" y="30" width="96" height="22" fill="#1E1C1F"/>
+        <path d="M-36 30 L-31 40 L-26 30 Z M-16 30 L-11 40 L-6 30 Z M6 30 L11 40 L16 30 Z M26 30 L31 40 L36 30 Z" fill="#FFFFFF" stroke="none"/>
+        <g class="eyes"><circle cx="-15" cy="-40" r="10" fill="#fff"/><circle cx="15" cy="-40" r="10" fill="#fff"/><circle cx="-13" cy="-37" r="3.6" fill="#141414" stroke="none"/><circle cx="17" cy="-37" r="3.6" fill="#141414" stroke="none"/></g>
+        <path d="M-26 -42 L-4 -42 M4 -42 L26 -42" stroke-width="2"/>
         <rect id="shelf-top" x="0" y="0" width="0" height="0" fill="none" stroke="none"/>
       </g></g>
       <text class="lt" x="-60" y="98">Shelf<tspan class="n" dx="3" dy="-11">06</tspan></text>
