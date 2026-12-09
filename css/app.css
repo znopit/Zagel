@@ -601,3 +601,12 @@ body.night.onhome .road .shelf-ink [fill="#EDB43A"]{fill:#F6E21C}
 .wearpick .lmini{flex:none;width:92px;position:relative;opacity:.5;transition:opacity .2s,transform .2s}
 .wearpick .lmini.on{opacity:1;transform:translateY(-3px)}
 .wearpick .lmini.on::after{content:'✓';position:absolute;top:-6px;right:-4px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:12px;display:flex;align-items:center;justify-content:center}
+.rtable{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+.rtable th{font-family:var(--display);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 0}
+.rtable td{padding:8px 0;border-top:1px solid var(--hair);text-align:right}.rtable td:first-child,.rtable th:first-child{text-align:left}
+.rchoice{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.rbtn{text-align:left;background:#DFDACE;border:0;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.rbtn b{font-family:var(--display);font-weight:500;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+.rbtn span{font-size:14px;color:var(--muted);line-height:1.4}
+#radd{background:var(--ink);color:var(--paper)}#radd span{color:rgba(238,235,227,.72)}
+#rrep b{color:var(--danger)}

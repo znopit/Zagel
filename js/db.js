@@ -121,7 +121,7 @@ export const SECTIONS = [
   ['grimoire', 'Grimoire', ['spells', 'creatures']],
 ];
 export async function exportAll(only) {
-  const out = { app: 'zagel', version: 1, exported: new Date().toISOString(), stores: {} };
+  const out = { app: 'zagel', version: 1, exported: new Date().toISOString(), only: only || null, stores: {} };
   const pick = only ? SECTIONS.filter(x => only.includes(x[0])).flatMap(x => x[2]) : STORES;
   for (const s of pick) out.stores[s] = await encode(await db.all(s));
   // a few settings travel with their section: shelf bay names, hand-drawn hats
@@ -132,18 +132,35 @@ export async function exportAll(only) {
   return new Blob([JSON.stringify(out)], { type: 'application/json' });
 }
 
-// Merge: records that don't exist are added; existing ones are replaced only if the backup's copy is newer.
-export async function importAll(file) {
-  const text = await file.text();
+// Reading a backup or teleport file: which sections it carries, and how many things in each.
+export async function readBackup(file) {
   let data;
-  try { data = JSON.parse(text); } catch (e) { throw new Error('That file isn’t a Zagel backup.'); }
+  try { data = JSON.parse(await file.text()); } catch (e) { throw new Error('That file isn’t a Zagel backup.'); }
   if (!data || data.app !== 'zagel' || !data.stores) throw new Error('That file isn’t a Zagel backup.');
+  const has = s => Array.isArray(data.stores[s]);
+  // a whole backup carries every section and all the settings (older files have no 'only' to say so)
+  const full = !data.only && SECTIONS.every(([, , st]) => st.some(has)) && (data.stores.meta || []).some(m => !String(m.id).startsWith('hat-'));
+  const sections = SECTIONS.filter(([k, , st]) => (full || (data.only ? data.only.includes(k) : st.some(has))))
+    .map(([k, t, st]) => ({ k, t, n: st.reduce((n, s) => n + (data.stores[s] || []).filter(r => !r.builtin).length, 0) }));
+  return { data, full, sections };
+}
+
+// Add: records that don't exist are added; existing ones are replaced only if the file's copy is newer.
+// Replace: the sections the file carries are emptied on this device first, then filled from the file.
+export async function importAll(file, mode = 'add', read) {
+  const { data, full, sections } = read || await readBackup(file);
+  if (mode === 'replace') {
+    const stores = full ? STORES.filter(s => s !== 'meta') : SECTIONS.filter(([k]) => sections.some(x => x.k === k)).flatMap(x => x[2]);
+    for (const s of stores) await db.clear(s);
+    if (full) await db.clear('meta');
+    else if (sections.some(x => x.k === 'hat')) for (const m of (await db.all('meta')).filter(m => m.id.startsWith('hat-'))) await db.del('meta', m.id);
+  }
   let added = 0, updated = 0;
   for (const s of STORES) {
     const rows = data.stores[s] || [];
     for (const raw of rows) {
       const row = await decode(raw);
-      const cur = await db.get(s, row.id);
+      const cur = mode === 'replace' ? null : await db.get(s, row.id);
       if (!cur) { await db.raw(s, row); added++; }
       else if ((row.updated || 0) > (cur.updated || 0)) { await db.raw(s, row); updated++; }
     }

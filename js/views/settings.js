@@ -1,6 +1,6 @@
-import { exportAll, importAll, setMeta, SECTIONS, db } from '../db.js';
+import { exportAll, importAll, readBackup, setMeta, SECTIONS, db } from '../db.js';
 import { VERSION, BUILT } from '../app.js';
-import { $, $$, toast, openSheet, closeSheet, sheetHead, shareOrDownload, pageTop, pageTitle, dayKey } from '../ui.js';
+import { $, $$, esc, toast, ask, openSheet, closeSheet, sheetHead, shareOrDownload, pageTop, pageTitle, dayKey } from '../ui.js';
 import { setNight, resetModeToAuto, isNight } from '../app.js';
 
 const HOUSE = `<svg class="dh" viewBox="200 20 400 420" role="img" aria-label="The dollhouse: four rooms">
@@ -58,21 +58,48 @@ async function teleport(only) {
   await shareOrDownload(blob, `zagel-${name}-${dayKey()}.json`, 'Zagel teleport');
 }
 
+// what's in the file, then: add to this device, or replace the same sections on it
+async function restoreChoice(f, read) {
+  const here = {};
+  for (const [k, , stores] of SECTIONS) { let n = 0; for (const st of stores) n += (await db.all(st)).filter(r => !r.builtin).length; here[k] = n; }
+  const names = read.full ? 'everything' : read.sections.map(x => x.t).join(', ');
+  openSheet(`${sheetHead(read.full ? 'A whole backup' : 'A teleport')}
+    <table class="rtable"><tr><th></th><th>In the file</th><th>Here now</th></tr>
+      ${read.sections.map(x => `<tr><td>${esc(x.t)}</td><td>${x.n}</td><td>${here[x.k]}</td></tr>`).join('')}</table>
+    <div class="rchoice">
+      <button class="rbtn" id="radd"><b>Add to what’s here</b><span>New things come in, nothing is lost. If both sides have the same thing, the newer edit wins.</span></button>
+      <button class="rbtn" id="rrep"><b>Replace what’s here</b><span>${esc(read.full ? 'This device becomes an exact copy of the backup.' : `${names} on this device ${read.sections.length === 1 ? 'becomes' : 'become'} exactly what’s in the file. Everything else stays.`)}</span></button>
+    </div>`, el => {
+    const go = async mode => {
+      try {
+        const r = await importAll(f, mode, read); closeSheet();
+        toast(mode === 'replace' ? `Replaced: ${r.added} things came in.` : `Added: ${r.added} new, ${r.updated} updated.`, 3200);
+        setTimeout(() => location.reload(), 1200);
+      } catch (err) { toast(err.message || 'Couldn’t read that file.', 3200); }
+    };
+    $('#radd', el).onclick = () => go('add');
+    $('#rrep', el).onclick = async () => {
+      if (await ask(`Replace ${names} on this device? What’s here now in ${read.full ? 'Zagel' : 'those sections'} will be gone.`, 'Replace', true)) go('replace');
+      else restoreChoice(f, read);
+    };
+  });
+}
+
 const ROOMS = {
   backup: () => openSheet(`${sheetHead('Backup')}<p class="intro">Zagel lives only on this device. Bottle up everything — days, wishes, boards, books, photos — into one file and keep it in Files or iCloud Drive. If this phone gets lost or Safari wipes its data, Restore brings it all back.</p>
     <div class="row" style="margin-top:18px"><button class="btn" id="bk">Make a backup</button></div>`, el => { $('#bk', el).onclick = () => backup(); }),
-  restore: () => openSheet(`${sheetHead('Restore')}<p class="intro">Open a backup or a teleported file. Anything new is added; anything you already have stays, unless the file has a newer version of it. Nothing gets wiped.</p>
-    <div class="row" style="margin-top:18px"><label class="btn filebtn">Choose a backup file<input type="file" id="rf" accept="application/json,.json"></label></div>`, el => {
+  restore: () => openSheet(`${sheetHead('Restore')}<p class="intro">Open a backup or a teleported file. Then choose: add it to what’s here, or replace what’s here with it.</p>
+    <div class="row" style="margin-top:18px"><label class="btn filebtn">Choose a file<input type="file" id="rf" accept="application/json,.json"></label></div>`, el => {
     $('#rf', el).onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
-      try { const r = await importAll(f); closeSheet(); toast(`Merged: ${r.added} added, ${r.updated} updated.`, 3200); }
-      catch (err) { toast(err.message || 'Couldn’t read that file.', 3200); }
+      let read; try { read = await readBackup(f); } catch (err) { toast(err.message || 'Couldn’t read that file.', 3200); return; }
+      restoreChoice(f, read);
     };
   }),
   send: async () => {
     const counts = {};
     for (const [k, , stores] of SECTIONS) { let n = 0; for (const st of stores) n += (await db.all(st)).filter(r => !r.builtin).length; counts[k] = n; }
-    openSheet(`${sheetHead('Teleport')}<p class="intro">A teleport spell for your other iPhone or iPad. Pick what goes through, cast it, and AirDrop the file. On the other side: save it, open Zagel → Home → Restore, pick the file. Nothing there gets wiped.</p>
+    openSheet(`${sheetHead('Teleport')}<p class="intro">A teleport spell for your other iPhone or iPad. Pick what goes through, cast it, and AirDrop the file. On the other side: save it, open Zagel → Home → Restore, pick the file, then add it or replace.</p>
       <div class="row" style="margin-top:16px">${SECTIONS.map(([k, t]) => `<button class="chip on" data-s="${k}">${t} <small>${counts[k]}</small></button>`).join('')}</div>
       <div class="row" style="margin-top:18px"><button class="btn" id="sd">Cast it</button><button class="btn ghost small" id="sall">None</button></div>`, el => {
       const chips = $$('[data-s]', el);
