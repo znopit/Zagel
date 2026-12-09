@@ -71,7 +71,7 @@ export async function renderHome() {
   mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   placeCats();
   const t = setInterval(placeCats, 60000); cleanup.push(() => clearInterval(t));
-  blinkZoi();
+  blinkZoi(); messengers();
   shelfTop();
   cauldronBubble();
 }
@@ -181,6 +181,67 @@ function blinkZoi() {
   const loop = () => { timer = setTimeout(async () => { if (!on) return; await shut(130); if (Math.random() < .25) await shut(110); loop(); }, 2400 + Math.random() * 4200); };
   loop();
   cleanup.push(() => { on = false; clearTimeout(timer); });
+}
+
+// Now and then a letter slips off her hat and flies off behind the title (Zagel: the messenger),
+// and one of the cats peeks up at her from the corner.
+const LETTER = `<svg viewBox="0 0 40 30" aria-hidden="true"><g filter="url(#lidcr)" stroke="#141414" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="3" y="4" width="34" height="22" rx="1.5" fill="#FBF6E6"/><path d="M3.5 5 L20 17 L36.5 5" fill="none"/><path d="M3.5 25.5 L15 14M36.5 25.5 L25 14" fill="none" stroke-width="1.4"/></g></svg>`;
+const PEEK = {
+  juno: { fur: '#1C1A1E', ink: '#1C1A1E', inner: '#55444D', eye: '#DDE7B6' },
+  jupiter: { fur: '#EFE2D2', ink: '#141414', inner: '#E6AFA9', eye: '#86AED3' },
+};
+const peekCat = c => `<svg viewBox="0 0 64 46" aria-hidden="true"><g filter="url(#lidcr)" stroke="${c.ink}" stroke-width="2" stroke-linejoin="round">
+  <path d="M8 46 C6 30 8 20 12 14 L10 2 L24 10 C29 8 35 8 40 10 L54 2 L52 14 C56 20 58 30 56 46Z" fill="${c.fur}"/>
+  <path d="M13 7 L14 13 L19 10Z M51 7 L50 13 L45 10Z" fill="${c.inner}" stroke="none"/>
+  <g class="pk-eyes"><ellipse cx="23" cy="28" rx="5.5" ry="6" fill="${c.eye}" stroke="none"/><ellipse cx="41" cy="28" rx="5.5" ry="6" fill="${c.eye}" stroke="none"/>
+  <ellipse cx="21" cy="28.5" rx="1.8" ry="4.4" fill="#0E0E10" stroke="none"/><ellipse cx="39" cy="28.5" rx="1.8" ry="4.4" fill="#0E0E10" stroke="none"/></g>
+  <path class="pk-shut" d="M17.5 29 q5.5 3 11 0 M35.5 29 q5.5 3 11 0" fill="none" stroke="#0E0E10" stroke-width="2" stroke-linecap="round"/>
+</g></svg>`;
+function messengers() {
+  const hero = $('.hero'), por = $('.hero .portrait');
+  if (!hero || !por || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let on = true; const timers = [];
+  const later = (f, ms) => timers.push(setTimeout(() => on && f(), ms));
+  cleanup.push(() => { on = false; timers.forEach(clearTimeout); });
+
+  const fly = () => {
+    const h = hero.getBoundingClientRect(), r = por.getBoundingClientRect();
+    const x0 = r.left - h.left + r.width * .5, y0 = r.top - h.top + r.height * .39;
+    const t = $('.hero .big').getBoundingClientRect();
+    const x1 = t.left - h.left + t.width * (.25 + Math.random() * .3), y1 = t.top - h.top + t.height * .45;
+    const el = document.createElement('div'); el.className = 'flyletter'; el.innerHTML = LETTER;
+    el.style.left = x0 + 'px'; el.style.top = y0 + 'px';
+    hero.appendChild(el);
+    const dx = x1 - x0, dy = y1 - y0, k = [];
+    for (let i = 0; i <= 10; i++) {
+      const f = i / 10, sway = Math.sin(f * Math.PI * 3) * 22 * (1 - f);
+      k.push({ offset: f, transform: `translate(${(dx * f + sway).toFixed(1)}px, ${(dy * f - Math.sin(f * Math.PI) * 40).toFixed(1)}px) rotate(${(30 - 50 * f + sway).toFixed(1)}deg) scale(${(f < .1 ? .4 + f * 6 : 1 - f * .2).toFixed(2)})`,
+        opacity: f < .08 ? f / .08 : f > .82 ? (1 - f) / .18 : 1, zIndex: f < .6 ? 4 : 0 });
+    }
+    el.animate(k, { duration: 4200, easing: 'ease-in-out' }).onfinish = () => el.remove();
+    later(fly, 26000 + Math.random() * 22000);
+  };
+
+  const box = document.createElement('div'); box.className = 'peek'; hero.appendChild(box);
+  const peek = () => {
+    const who = Math.random() < .5 ? 'juno' : 'jupiter';
+    box.innerHTML = `<button class="pk" aria-label="${who === 'juno' ? 'Juno' : 'Jupiter'} peeking">${peekCat(PEEK[who])}</button>`;
+    const b = $('.pk', box);
+    requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('up')));
+    later(() => { b.classList.add('blink'); setTimeout(() => b.classList.remove('blink'), 150); }, 1500);
+    const down = () => b.classList.remove('up');
+    b.onclick = () => {
+      if (!b.classList.contains('up')) return;
+      const s = document.createElement('span'); s.className = 'pk-say'; s.textContent = who === 'juno' ? 'mrrp?' : 'mew.';
+      hero.appendChild(s); setTimeout(() => { down(); s.remove(); }, 900);
+    };
+    later(down, 3800);
+    later(peek, 34000 + Math.random() * 30000);
+  };
+
+  later(fly, 7000 + Math.random() * 5000);
+  later(peek, 15000 + Math.random() * 6000);
 }
 
 // an old thought floats back up out of the cauldron

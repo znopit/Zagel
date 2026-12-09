@@ -614,3 +614,14 @@ body.night.onhome .road .shelf-ink [fill="#EDB43A"]{fill:#F6E21C}
 .rbtn span{font-size:14px;color:var(--muted);line-height:1.4}
 #radd{background:var(--ink);color:var(--paper)}#radd span{color:rgba(238,235,227,.72)}
 #rrep b{color:var(--danger)}
+
+/* home: a letter off the hat, a cat in the corner */
+.flyletter{position:absolute;width:34px;height:26px;margin:-13px 0 0 -17px;pointer-events:none;z-index:4;will-change:transform,opacity}
+.flyletter svg{width:100%;height:100%;display:block;overflow:visible}
+.peek{position:absolute;right:2%;bottom:0;width:64px;height:48px;overflow:hidden;z-index:4}
+.peek .pk{display:block;width:64px;height:48px;padding:0;border:0;background:none;transform:translateY(100%);transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.peek .pk.up{transform:translateY(3px)}
+.peek .pk svg{width:64px;height:46px;display:block}
+.peek .pk-shut{opacity:0}.peek .pk.blink .pk-shut{opacity:1}.peek .pk.blink .pk-eyes{opacity:0}
+.pk-say{position:absolute;right:calc(2% + 62px);bottom:22px;z-index:4;font-size:12px;font-style:italic;color:var(--muted);white-space:nowrap;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
