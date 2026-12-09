@@ -70,6 +70,14 @@ function picker(sel, random) {
 function bindPicker(el, onPick) {
   $$('[data-pick]', el).forEach(b => b.onclick = () => { $$('[data-pick]', el).forEach(x => x.classList.toggle('on', x === b)); onPick(b.dataset.pick); });
 }
+// other rooms can throw a party too (a brew bottled in the Cauldron)
+export async function throwParty(text, extra = {}) {
+  await loadDrawer();
+  const id = uid();
+  await db.put('parties', { id, text, hat: pickHat(), ...extra });
+  justAdded = id;
+  return id;
+}
 function pickHat(not) {
   const pool = ['b0', 'b1', 'b2', 'b3', 'b4', 'b5', ...Object.keys(DRAWER)].filter(h => h !== not);
   return pool[Math.floor(Math.random() * pool.length)];

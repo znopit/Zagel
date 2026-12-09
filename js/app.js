@@ -3,7 +3,7 @@ import { closeSheet, openMenu } from './ui.js';
 import { renderHome } from './home.js';
 
 // Bump together with VERSION in sw.js.
-export const VERSION = '23';
+export const VERSION = '24';
 export const BUILT = '9 Dec 2026';
 
 document.getElementById('defs').innerHTML = DEFS;
@@ -23,15 +23,44 @@ export function setNight(n, save) {
   if (save) { try { localStorage.setItem('zagel-mode', n ? 'night' : 'day'); } catch (e) {} }
   document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-label', n ? 'Switch to day' : 'Switch to night'));
 }
-export function resetModeToAuto() {
-  try { localStorage.removeItem('zagel-mode'); } catch (e) {}
-  setNight(new Date().getHours() < 6, false);
+// Automatic follows the sky (roughly Shanghai's sunrise and sunset, month by month):
+// night from half an hour after sunset until sunrise.
+const SUNSET = [17.4, 17.9, 18.2, 18.5, 18.8, 19.0, 19.0, 18.7, 18.1, 17.6, 17.1, 17.0];
+const SUNRISE = [6.9, 6.6, 6.1, 5.5, 5.1, 4.9, 5.0, 5.3, 5.6, 5.9, 6.3, 6.8];
+const hrs = d => d.getHours() + d.getMinutes() / 60;
+export function skyNight(d = new Date()) { const h = hrs(d), m = d.getMonth(); return h >= SUNSET[m] + 0.5 || h < SUNRISE[m]; }
+// the next moment the sky turns over (dusk or dawn)
+function nextTurn(d = new Date()) {
+  const n = skyNight(d), t = new Date(d);
+  for (let i = 0; i < 48 * 4; i++) { t.setMinutes(t.getMinutes() + 15); if (skyNight(t) !== n) return t.getTime(); }
+  return d.getTime() + 12 * 3600e3;
 }
-let saved = null;
-try { saved = localStorage.getItem('zagel-mode'); } catch (e) {}
-setNight(saved ? saved === 'night' : new Date().getHours() < 6, false);
+// 'zagel-mode' = Always day / Always night (from the settings);
+// the moon button on its own only flips things until the sky next turns over.
+function mode() {
+  let always = null, flip = null;
+  try { always = localStorage.getItem('zagel-mode'); flip = JSON.parse(localStorage.getItem('zagel-flip') || 'null'); } catch (e) {}
+  if (always === 'day' || always === 'night') return always === 'night';
+  if (flip && flip.until > Date.now()) return flip.n;
+  return skyNight();
+}
+export function resetModeToAuto() {
+  try { localStorage.removeItem('zagel-mode'); localStorage.removeItem('zagel-flip'); } catch (e) {}
+  setNight(skyNight(), false);
+}
+function flipMode() {
+  const n = !isNight();
+  let always = null; try { always = localStorage.getItem('zagel-mode'); } catch (e) {}
+  if (always) setNight(n, true);
+  else { try { localStorage.setItem('zagel-flip', JSON.stringify({ n, until: nextTurn() })); } catch (e) {} setNight(n, false); }
+}
+setNight(mode(), false);
+// when the app comes back (or sits open across dusk), look at the sky again
+const recheck = () => { if (document.visibilityState === 'visible' && mode() !== isNight()) setNight(mode(), false); };
+document.addEventListener('visibilitychange', recheck);
+setInterval(recheck, 60e3);
 document.addEventListener('click', e => {
-  if (e.target.closest('.mode')) setNight(!isNight(), true);
+  if (e.target.closest('.mode')) flipMode();
   if (e.target.closest('[data-menu]')) openMenu();
   if (e.target.closest('[data-home]')) {
     window.__roadY = 0;

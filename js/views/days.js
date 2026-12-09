@@ -113,8 +113,16 @@ function showDay(d) {
   openSheet(`${sheetHead(niceDate(d.id, true))}
     <div class="row" style="gap:4px">${d.tags.map(t => `<div style="text-align:center;font-size:12px" class="muted">${tagSVG(t, 64)}<div>${esc(LABEL[t])}</div></div>`).join('')}</div>
     ${d.note ? `<p class="intro" style="margin-top:14px">${esc(d.note)}</p>` : ''}
-    <div class="row" style="margin-top:20px"><button class="btn ghost" id="edit-day">Edit this day</button></div>`, el => {
+    ${(d.looks || []).length ? `<div class="kicker" style="margin-top:18px">What she wore</div><div class="daylooks" id="daylooks"></div>` : ''}
+    <div class="row" style="margin-top:20px"><button class="btn ghost" id="edit-day">Edit this day</button></div>`, async el => {
     $('#edit-day', el).onclick = () => editDay(d.id);
+    const box = $('#daylooks', el);
+    if (box) {
+      const [{ boxFor }, { DOLL_DEFS }] = await Promise.all([import('./looks.js'), import('../dolls.js')]);
+      const html = await Promise.all(d.looks.map(async id => { const b = await boxFor(id); return b ? `<button class="lmini" data-id="${id}">${b}</button>` : ''; }));
+      box.innerHTML = (document.getElementById('lk-cr') ? '' : DOLL_DEFS) + html.join('');
+      $$('.lmini', box).forEach(b => b.onclick = () => { try { sessionStorage.setItem('zagel-box', b.dataset.id); } catch (_) {} closeSheet(); location.hash = '#/looks'; });
+    }
   });
 }
 

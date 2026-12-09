@@ -1,6 +1,6 @@
 import { db, uid, getMeta, setMeta } from '../db.js';
 import { DOLLS, DOLL_IDS, DOLL_DEFS, dollBody, dollHead, dollFace } from '../dolls.js';
-import { $, $$, esc, toast, ask, blobURL, loadImage, pageTop, pageTitle, openSheet, closeSheet, onSheetClose, sheetHead } from '../ui.js';
+import { $, $$, esc, toast, ask, blobURL, loadImage, pageTop, pageTitle, openSheet, closeSheet, onSheetClose, sheetHead, dayKey, niceDate } from '../ui.js';
 
 // Looks: a paper doll of Zoi. Cut-outs go in one at a time and straight onto her;
 // each piece remembers where it sits and how big it is, and saved looks hang on a wall.
@@ -370,9 +370,38 @@ async function saveLook() {
   await db.put('outfits', { id, doll, items, ...(await boxColor(items) || {}) });
   busy = false; newest = id;
   drawStage();
-  toast('Boxed and on the shelf.');
   await drawWall();
   const b = $(`.dollbox[data-id="${id}"]`); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (doll === 'zoi') setTimeout(() => openSheet(`${sheetHead('Boxed and on the shelf')}
+    <p class="intro">Did you wear this today?</p>
+    <div class="row" style="margin-top:18px"><button class="btn" id="worn">Wore it today</button><button class="btn ghost" data-close>Just boxing it</button></div>`, el => {
+    $('#worn', el).onclick = async () => { await markWorn(id); closeSheet(); };
+  }), 700);
+  else toast('Boxed and on the shelf.');
+}
+
+// a look worn today feeds today's bagel in Days as a good outfit
+async function markWorn(id, key = dayKey()) {
+  const l = await db.get('outfits', id); if (!l) return;
+  l.worn = key; await db.put('outfits', l);
+  const d = (await db.get('days', key)) || { id: key, tags: [], note: '' };
+  if (!d.tags.includes('outfit')) d.tags.push('outfit');
+  d.looks = [...new Set([...(d.looks || []), id])];
+  await db.put('days', d);
+  toast('In Days too: a good outfit day.');
+}
+async function unlinkDay(l) {
+  if (!l.worn) return;
+  const d = await db.get('days', l.worn); if (!d || !d.looks) return;
+  d.looks = d.looks.filter(x => x !== l.id); await db.put('days', d);
+}
+
+// a boxed doll, small, for other rooms (Days shows the look you wore)
+export async function boxFor(id) {
+  if (!Object.keys(pieces).length) pieces = Object.fromEntries((await db.all('pieces')).map(p => [p.id, p]));
+  const l = await db.get('outfits', id); if (!l) return '';
+  const all = (await db.all('outfits')).filter(o => (o.doll || 'zoi') === (l.doll || 'zoi')).sort((a, b) => a.created - b.created);
+  return boxHTML(l, all.findIndex(o => o.id === id) + 1);
 }
 
 // The box takes the colour that covers the most of the outfit.
@@ -419,19 +448,26 @@ async function drawWall() {
   $('#wall').innerHTML = looks.length ? looks.map(l => `<button class="lmini dollbox-b${l.id === newest ? ' new' : ''}" data-id="${l.id}">${boxHTML(l, no[l.id]).replace('class="dollbox', `data-id="${l.id}" class="dollbox`)}</button>`).join('')
     : '<p class="empty">No dolls on the shelf yet. Dress one up and box her.</p>';
   newest = null;
-  $$('.lmini').forEach(b => b.onclick = async () => {
-    const l = await db.get('outfits', b.dataset.id);
-    openSheet(`${sheetHead(new Date(l.created).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}
-      ${boxHTML(l, no[l.id], true)}
-      <div class="row" style="margin-top:16px;justify-content:center"><button class="btn" id="again">Unbox it</button><button class="btn danger" id="down">Take it off the shelf</button></div>`, el => {
-      $('#again', el).onclick = () => {
-        dressing[doll] = wearing;
-        doll = DOLLS[l.doll] ? l.doll : 'zoi';
-        wearing = l.items.filter(it => pieces[it.pid]).map(it => ({ ...it })); selected = null;
-        saveDressing(); closeSheet(); drawPicker(); drawStage('*'); drawWardrobe(); window.scrollTo({ top: 0, behavior: 'smooth' });
-      };
-      $('#down', el).onclick = async () => { if (await ask('Take this doll off the shelf?', 'Take it off', true)) { await db.del('outfits', l.id); drawWall(); } };
-    });
+  $$('.lmini').forEach(b => b.onclick = () => openBox(b.dataset.id, no));
+  // arriving from a day in Days that points at this box
+  let want = null; try { want = sessionStorage.getItem('zagel-box'); sessionStorage.removeItem('zagel-box'); } catch (_) {}
+  if (want && no[want]) { const el = $(`.dollbox[data-id="${want}"]`); if (el) el.scrollIntoView({ block: 'center' }); setTimeout(() => openBox(want, no), 300); }
+}
+
+async function openBox(id, no) {
+  const l = await db.get('outfits', id); if (!l) return;
+  openSheet(`${sheetHead(new Date(l.created).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}
+    ${boxHTML(l, no[l.id], true)}
+    ${l.worn ? `<p class="dlabel" style="font-size:13px;margin-top:12px"><i>Worn</i> ${niceDate(l.worn, true)}. <a href="#/days" class="linkish">See the day</a></p>` : ''}
+    <div class="row" style="margin-top:16px;justify-content:center"><button class="btn" id="again">Unbox it</button>${!l.worn && (l.doll || 'zoi') === 'zoi' ? '<button class="btn ghost" id="wornit">Wore it today</button>' : ''}<button class="btn danger" id="down">Take it off the shelf</button></div>`, el => {
+    $('#again', el).onclick = () => {
+      dressing[doll] = wearing;
+      doll = DOLLS[l.doll] ? l.doll : 'zoi';
+      wearing = l.items.filter(it => pieces[it.pid]).map(it => ({ ...it })); selected = null;
+      saveDressing(); closeSheet(); drawPicker(); drawStage('*'); drawWardrobe(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    const w = $('#wornit', el); if (w) w.onclick = async () => { await markWorn(l.id); closeSheet(); };
+    $('#down', el).onclick = async () => { if (await ask('Take this doll off the shelf?', 'Take it off', true)) { await unlinkDay(l); await db.del('outfits', l.id); drawWall(); } };
   });
 }
 

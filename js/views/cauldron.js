@@ -1,5 +1,5 @@
 import { db, uid } from '../db.js';
-import { $, $$, esc, niceDate, pageTop, pageTitle, openSheet, closeSheet, sheetHead, confetti } from '../ui.js';
+import { $, $$, esc, niceDate, pageTop, pageTitle, openSheet, closeSheet, sheetHead, onSheetClose, confetti } from '../ui.js';
 import { PAL, bottle, dueLabel, relDue, daysTo, nextStep } from '../brew.js';
 
 function rnd(seed) { let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => { h = (h * 1103515245 + 12345) >>> 0; return h / 4294967296; }; }
@@ -149,7 +149,22 @@ async function cork(b, el) {
   }
   const msg = $('.hhint', el);
   if (msg) msg.textContent = b.early ? `Bottled ${left === 1 ? 'a day' : `${left} days`} early.` : 'Bottled.';
-  setTimeout(() => { closeSheet(); render(); }, 1500);
+  $$('.addstep, .row', el).forEach(x => x.remove());
+  el.insertAdjacentHTML('beforeend', `<div class="partyask"><p class="intro">Throw it a party? It gets a hat on the tower.</p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="party">Throw a party</button><button class="btn ghost" id="noparty">Not this time</button></div></div>`);
+  $('#party', el).onclick = () => party(b);
+  $('#noparty', el).onclick = () => closeSheet();
+  onSheetClose(() => render());
+}
+
+// a finished brew can leave a hat on the Party Hat tower
+async function party(b) {
+  const { throwParty } = await import('./hat.js');
+  b.party = await throwParty(`${b.name}, done${b.early ? ' early' : ''}`, { brew: b.id });
+  await db.put('brews', b);
+  onSheetClose(null); closeSheet();
+  location.hash = '#/hat';
+  setTimeout(() => confetti(innerWidth / 2, innerHeight * .45, 46), 500);
 }
 
 async function pour(b, el) {
@@ -166,7 +181,9 @@ function openPotion(b) {
     <div class="brewhead"><h2 class="thought">${esc(b.name)}</h2><div class="bigbottle">${bottle(b, 64)}</div></div>
     ${left > 0 ? `<p class="intro">Done ${left === 1 ? 'a day' : `${left} days`} before ${niceDate(b.due)}. ✦</p>` : b.due ? `<p class="intro">Meant for ${niceDate(b.due, true)}.</p>` : ''}
     ${(b.steps || []).length ? `<ul class="steps quiet">${stepsHTML(b)}</ul>` : ''}
-    <div class="row" style="margin-top:20px"><button class="btn ghost" id="uncork">Uncork it</button><button class="btn danger" id="pour">Pour it out</button></div>`, el => {
+    <div class="row" style="margin-top:20px">${b.party ? '' : '<button class="btn" id="party">Throw it a party</button>'}<button class="btn ghost" id="uncork">Uncork it</button><button class="btn danger" id="pour">Pour it out</button></div>
+    ${b.party ? '<p class="hhint" style="text-align:left;margin-top:10px">It has a hat on the <a class="linkish" href="#/hat">Party Hat</a> tower.</p>' : ''}`, el => {
+    const pb = $('#party', el); if (pb) pb.onclick = () => party(b);
     $('#uncork', el).onclick = async () => { b.bottled = null; b.early = false; await db.put('brews', b); closeSheet(); render(); };
     $('#pour', el).onclick = () => pour(b, el);
   });

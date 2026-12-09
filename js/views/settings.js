@@ -85,7 +85,7 @@ const ROOMS = {
   night: () => {
     let saved = null; try { saved = localStorage.getItem('zagel-mode'); } catch (e) {}
     const cur = saved || 'auto';
-    openSheet(`${sheetHead('Night')}<p class="intro">After the museum closes, the exhibits wake up. Night comes on by itself between midnight and six, unless you choose.</p>
+    openSheet(`${sheetHead('Night')}<p class="intro">After the museum closes, the exhibits wake up. On Automatic, night falls with the real dusk and lifts at sunrise. The moon on the road only swaps it until the sky next turns.</p>
       <div class="row" style="margin-top:18px">${[['auto', 'Automatic'], ['day', 'Always day'], ['night', 'Always night']].map(([k, t]) => `<button class="chip ${cur === k ? 'on' : ''}" data-m="${k}">${t}</button>`).join('')}</div>`, el => {
       $$('[data-m]', el).forEach(b => b.onclick = () => {
         if (b.dataset.m === 'auto') resetModeToAuto(); else setNight(b.dataset.m === 'night', true);
