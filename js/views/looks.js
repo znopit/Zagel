@@ -58,7 +58,7 @@ export async function render() {
         <div class="dlabel" id="dlabel"></div>
       </div>
       <div class="dright">
-        <div class="row"><label class="btn filebtn">Add a piece<input type="file" id="addp" accept="image/*" multiple></label><button class="btn ghost" id="saveL">Save the look</button><button class="btn ghost small" id="undress">Undress</button></div>
+        <div class="row"><label class="btn filebtn">Add a piece<input type="file" id="addp" accept="image/*" multiple></label><button class="btn ghost" id="saveL">Save the look</button></div>
         <div class="sec"><span>Wardrobe</span><span id="wcount"></span></div>
         <div class="wardrobe" id="wardrobe"></div>
         <div class="sec"><span>The shelf of boxed dolls</span><span id="lcount"></span></div>
@@ -69,8 +69,12 @@ export async function render() {
   </div>`;
   drawPicker(); drawStage(); drawWardrobe(); drawWall(); oldBoards();
   $('#addp').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; addPieces(fs); };
-  $('#undress').onclick = () => { if (busy) return; wearing = []; selected = null; saveDressing(); drawStage(); drawWardrobe(); };
   $('#saveL').onclick = saveLook;
+  // a tap anywhere off the doll puts the piece down
+  $('.dress').addEventListener('pointerdown', e => {
+    if (!selected || busy || e.target.closest('.dstage, #dtools, .wpiece')) return;
+    selected = null; drawStage();
+  });
 }
 
 // ---------- who's dressing up ----------
@@ -96,16 +100,32 @@ function drawLabel() {
   const on = ORDER.filter(s => wearing.some(it => it.slot === s)).map(s => { const n = wearing.filter(it => it.slot === s).length; const l = LABELS[s].toLowerCase(); return n > 1 ? `${n} ${l === 'dress' ? 'dresses' : l + 's'}` : l; });
   const n = DOLLS[doll].name;
   $('#dlabel').innerHTML = on.length
-    ? `<i>Look</i>, ${d}.<br>${on.join(', ').replace(/^./, c => c.toUpperCase())}.<br>Worn by ${n}.`
+    ? `<i>Look</i>, ${d}.<br>${on.join(', ').replace(/^./, c => c.toUpperCase())}.<br>Worn by ${n}.<br><button class="linkish" id="undress">undress</button>`
     : `<i>${n}</i>, ${DOLLS[doll].bare}`;
+  const u = $('#undress');
+  if (u) u.onclick = () => { if (busy) return; wearing = []; selected = null; saveDressing(); drawStage(); drawWardrobe(); };
+}
+// the piece being fitted wears a little swing tag: forward a layer, back a layer, off.
+// Size and angle are two fingers on the piece; a tap anywhere else puts it down.
+const ICON = {
+  front: '<svg viewBox="0 0 24 24"><path d="M4 16.5h16M4 20.5h16"/><path d="M12 13V3.5M8 7.5l4-4 4 4"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M4 3.5h16M4 7.5h16"/><path d="M12 11v9.5M8 16.5l4 4 4-4"/></svg>',
+  off: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+let hinted = false;
+function hint() {
+  if (hinted) return true;
+  let n = 0; try { n = +localStorage.getItem('zagel-taghint') || 0; } catch (_) {}
+  if (n >= 4) return false;
+  hinted = true; try { localStorage.setItem('zagel-taghint', n + 1); } catch (_) {}
+  return true;
 }
 function drawTools() {
   const it = wearing.find(i => i.pid === selected);
-  $('#dtools').innerHTML = it ? `<span class="kicker">${LABELS[it.slot]}</span>
-    <button class="round" data-t="smaller" aria-label="Smaller">−</button><button class="round" data-t="bigger" aria-label="Bigger">+</button>
-    <button class="round" data-t="left" aria-label="Turn left">↺</button><button class="round" data-t="right" aria-label="Turn right">↻</button>
-    <button class="btn ghost small" data-t="front">Front</button><button class="btn ghost small" data-t="back">Back</button>
-    <button class="btn ghost small" data-t="off">Take off</button><button class="btn small" data-t="done">Done</button>` : '';
+  $('#dtools').innerHTML = it ? `<div class="swing"><svg class="cord" viewBox="0 0 40 30" aria-hidden="true"><path d="M2 4 C14 2 20 26 39 15"/></svg><div class="htag">
+      <span class="hole"></span><span class="hk">${LABELS[it.slot]}</span><span class="hsep"></span>
+      <button data-t="front" aria-label="Bring forward">${ICON.front}</button><button data-t="back" aria-label="Send back">${ICON.back}</button><button data-t="off" aria-label="Take off">${ICON.off}</button>
+    </div></div></div>${hint() ? '<p class="hhint">Two fingers to resize and turn. Tap off to finish.</p>' : ''}` : '';
   $$('#dtools [data-t]').forEach(b => b.onclick = () => tool(b.dataset.t));
 }
 function tool(t) {

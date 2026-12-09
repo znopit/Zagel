@@ -1,4 +1,5 @@
 import { ROAD } from './art.js';
+import { brewWhisper } from './brew.js';
 import { db, getMeta } from './db.js';
 import { $, $$, esc, niceDate, pageTop, blobURL } from './ui.js';
 import { bakeNight } from './bake.js';
@@ -161,10 +162,14 @@ async function shelfTop() {
 // an old thought floats back up out of the cauldron
 async function cauldronBubble() {
   const thoughts = (await db.all('thoughts')).filter(t => t.text);
-  if (!thoughts.length || Math.random() > 0.7) return;
+  const whisper = await brewWhisper();
+  if ((!thoughts.length && !whisper) || Math.random() > 0.7) return;
   const old = thoughts.filter(t => Date.now() - t.created > 2 * 86400000);
   const pool = old.length ? old : thoughts;
-  const t = pool[Math.floor(Math.random() * pool.length)];
+  // sometimes it's the nearest brew that comes up instead of an old thought
+  const t = whisper && (!pool.length || Math.random() < 0.4)
+    ? { text: whisper, created: Date.now() }
+    : pool[Math.floor(Math.random() * pool.length)];
   setTimeout(() => {
     const box = $('#roadbox'), c = $('#crt-cauldron');
     if (!box || !c) return;

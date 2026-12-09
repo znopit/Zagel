@@ -26,7 +26,7 @@ export function closeSheet() {
 }
 export function onSheetClose(f) { onClose = f; }
 export function sheetHead(kicker) {
-  return `<div class="shead"><span class="kicker">${esc(kicker)}</span><button class="btn small" data-close>Close ×</button></div>`;
+  return `<div class="shead"><span class="kicker">${esc(kicker)}</span><button class="btn ghost small" data-close>Close ×</button></div>`;
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-close]') || e.target.id === 'scrim') closeSheet();
