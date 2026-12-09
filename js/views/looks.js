@@ -391,10 +391,12 @@ export async function linkLook(id, key, on = true) {
 async function unlinkDays(l) { for (const k of wornOf(l)) await linkLook(l.id, k, false); }
 
 // a boxed doll, small, for other rooms (Days shows the look you wore)
-export async function allBoxes(who = 'zoi') {
+// every boxed look, newest first (the cats' looks are still Zoi's outfits)
+export async function allBoxes() {
   if (!Object.keys(pieces).length) pieces = Object.fromEntries((await db.all('pieces')).map(p => [p.id, p]));
-  const all = (await db.all('outfits')).filter(o => (o.doll || 'zoi') === who).sort((a, b) => a.created - b.created);
-  return all.map((l, i) => ({ id: l.id, html: boxHTML(l, i + 1) })).reverse();
+  const all = (await db.all('outfits')).sort((a, b) => a.created - b.created);
+  const count = {};
+  return all.map(l => { const k = l.doll || 'zoi'; count[k] = (count[k] || 0) + 1; return { id: l.id, html: boxHTML(l, count[k]) }; }).reverse();
 }
 export async function boxFor(id) {
   if (!Object.keys(pieces).length) pieces = Object.fromEntries((await db.all('pieces')).map(p => [p.id, p]));
@@ -480,7 +482,7 @@ async function openBox(id, no) {
       wearing = l.items.filter(it => pieces[it.pid]).map(it => ({ ...it })); selected = null;
       saveDressing(); closeSheet(); drawPicker(); drawStage('*'); drawWardrobe(); window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-    if ((l.doll || 'zoi') === 'zoi') drawWorn(l, $('#wornon', el));
+    drawWorn(l, $('#wornon', el));
     $('#down', el).onclick = async () => { if (await ask('Take this doll off the shelf?', 'Take it off', true)) { await unlinkDays(l); await db.del('outfits', l.id); drawWall(); } };
   });
 }
