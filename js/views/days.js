@@ -37,6 +37,9 @@ let year = new Date().getFullYear();
 export async function render() {
   editing = dayKey(); year = new Date().getFullYear();
   await draw();
+  // arriving from a boxed look in Looks: open the day it was worn
+  let want = null; try { want = sessionStorage.getItem('zagel-day'); sessionStorage.removeItem('zagel-day'); } catch (_) {}
+  if (want) { const d = await db.get('days', want); setTimeout(() => d ? showDay(d) : editDay(want), 250); }
 }
 
 async function draw() {
@@ -135,6 +138,7 @@ async function editDay(key) {
     ${groups.map(g => `<div class="taggrp"><div class="kicker">${g}</div><div class="tagrow">
       ${TAGS.filter(t => t.group === g).map(t => `<button class="tagbtn ${cur.tags.includes(t.id) ? 'on' : ''}" data-t="${t.id}">${tagSVG(t.id, 58)}<span>${esc(t.label)}</span></button>`).join('')}
     </div></div>`).join('')}
+    <div class="wearbox" id="wearbox"></div>
     <input class="field" id="note" maxlength="140" placeholder="A few words for the bagel" value="${esc(cur.note || '')}" style="margin-top:18px">
     <div class="row" style="margin-top:20px"><button class="btn" data-close>Done</button></div>`, el => {
     const save = async () => {
@@ -143,7 +147,33 @@ async function editDay(key) {
       if (!tags.length && !note) await db.del('days', key);
       else await db.put('days', Object.assign((await db.get('days', key)) || { id: key }, { tags, note }));
     };
-    $$('.tagbtn', el).forEach(b => b.onclick = () => { b.classList.toggle('on'); save(); });
+    // Good outfit opens the shelf of boxed looks: tap the one you wore
+    const wear = async () => {
+      const box = $('#wearbox', el), on = $('.tagbtn[data-t="outfit"]', el).classList.contains('on');
+      if (!on) { box.innerHTML = ''; return; }
+      if (box.innerHTML) return;
+      const [{ allBoxes, linkLook }, { DOLL_DEFS }] = await Promise.all([import('./looks.js'), import('../dolls.js')]);
+      const boxes = await allBoxes();
+      const d = (await db.get('days', key)) || {}, mine = new Set(d.looks || []);
+      box.innerHTML = `<div class="kicker" style="margin-top:16px">What she wore</div>${(document.getElementById('lk-cr') ? '' : DOLL_DEFS)}
+        ${boxes.length ? `<div class="wearpick">${boxes.map(b => `<button class="lmini${mine.has(b.id) ? ' on' : ''}" data-id="${b.id}">${b.html}</button>`).join('')}</div>`
+          : '<p class="hhint" style="text-align:left">No boxed looks yet. Box one in Looks and it shows up here.</p>'}`;
+      $$('.wearpick .lmini', box).forEach(b => b.onclick = async () => {
+        await save();
+        const on2 = !b.classList.contains('on'); b.classList.toggle('on', on2);
+        await linkLook(b.dataset.id, key, on2);
+      });
+    };
+    wear();
+    $$('.tagbtn', el).forEach(b => b.onclick = async () => {
+      const on = b.classList.toggle('on');
+      if (b.dataset.t === 'outfit' && !on) {
+        // no good outfit after all: the looks let go of this day too
+        const d = await db.get('days', key);
+        if (d && (d.looks || []).length) { const { linkLook } = await import('./looks.js'); for (const id of d.looks) await linkLook(id, key, false); }
+      }
+      await save(); if (b.dataset.t === 'outfit') wear();
+    });
     $('#note', el).addEventListener('input', save);
     onSheetClose(async () => { await save(); year = +key.slice(0, 4); draw(); });
   });
