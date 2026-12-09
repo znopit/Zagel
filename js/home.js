@@ -19,7 +19,7 @@ export async function renderHome() {
         <div class="big">Zagel<span class="dash"></span></div>
         <img class="portrait" src="img/zoi.png" alt="Zoi's self-portrait: blue hair, yellow party hat with two cats">
         <div class="sub"><span class="g">about</span> <span class="z">Zoi</span></div>
-        <p class="lede">One day, Zoi the witch put everything on a bagel and walked down the witches’ road.</p>
+        <p class="lede"><span class="nw"><i>Zoi the witch</i>, 2026.</span><br>Put everything on a bagel and walked down the witches’ road.</p>
       </section>
       <div class="roadcol">
         <div class="sec"><span>Down the road</span><span>(07)</span></div>
