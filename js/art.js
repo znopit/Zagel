@@ -336,7 +336,7 @@ export const ROAD = `<svg class="road" viewBox="0 0 400 1490" role="img" aria-la
     <!-- 06 Shelf -->
     <g class="crt" data-k="shelf" transform="translate(305 960)">
       <rect class="hit" x="-66" y="-90" width="132" height="215"/>
-      <g class="bob"><g class="shelf-ink" filter="url(#pencil)" stroke="#2E2C29" stroke-width="1.3" stroke-linejoin="round" transform="translate(0 6) scale(1.12)">
+      <g class="bob"><g class="shelf-ink" filter="url(#pencil)" stroke="#2E2C29" stroke-width="1.3" stroke-linejoin="round" transform="translate(0 16) scale(.9)">
         <!-- a mimic treasure chest: mouth shut on the road, flung open when you tap it -->
         <line x1="-34" y1="40" x2="-40" y2="52"/><line x1="34" y1="40" x2="40" y2="52"/><path d="M-46 52 L-40 52 L-36 55 M46 52 L40 52 L36 55" fill="none"/>
         <rect x="-46" y="-6" width="92" height="46" fill="#5E9491"/>

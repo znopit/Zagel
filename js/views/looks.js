@@ -14,19 +14,20 @@ let pieces = {};       // id -> {id, img, ar, slot, fit: {zoi: {x, y, w, rot, z}
 let doll = 'zoi';      // who's on the stage
 let dressing = { zoi: [], jupiter: [], juno: [] };
 let wearing = [];      // what the doll on stage has on: [{pid, slot, x, y, w, rot, z}]
-let selected = null;   // slot being adjusted
+let selected = null;   // pid of the piece being adjusted
 let busy = false;      // mid-runway
 let newest = null;
 
 const itemStyle = it => {
   const p = pieces[it.pid]; const h = it.w * (p ? p.ar : 1);
-  return `left:${((it.x - it.w / 2 - SHEET.x) / SHEET.w * 100).toFixed(3)}%;top:${((it.y - SHEET.y) / SHEET.h * 100).toFixed(3)}%;width:${(it.w / SHEET.w * 100).toFixed(3)}%;height:${(h / SHEET.h * 100).toFixed(3)}%;z-index:${it.z};transform:rotate(${(it.rot || 0).toFixed(1)}deg)`;
+  const zz = it.slot === 'head' && it.z < 51 ? 51 : it.z;
+  return `left:${((it.x - it.w / 2 - SHEET.x) / SHEET.w * 100).toFixed(3)}%;top:${((it.y - SHEET.y) / SHEET.h * 100).toFixed(3)}%;width:${(it.w / SHEET.w * 100).toFixed(3)}%;height:${(h / SHEET.h * 100).toFixed(3)}%;z-index:${zz};transform:rotate(${(it.rot || 0).toFixed(1)}deg)`;
 };
 const PULL = `<button class="pull" aria-label="Pull the string"><svg viewBox="0 0 42 110"><path d="M21 0 C19 30 23 52 21 80" stroke="#8A857A" stroke-width="1.6" fill="none"/><g class="ring"><path d="M21 80 v3" stroke="#8A857A" stroke-width="1.6"/><circle cx="21" cy="93" r="9" fill="none" stroke="#C9A45C" stroke-width="3.2"/></g></svg></button>`;
 export function dollHTML(items, who = 'zoi', cls = '') {
   const live = cls.includes('live');
   return `<div class="dstage ${cls}"><div class="dwrap">${dollBody(who)}${items.filter(it => pieces[it.pid]).map(it =>
-    `<div class="worn${it.slot === selected && live ? ' sel' : ''}" data-slot="${it.slot}" style="${itemStyle(it)}"><img src="${blobURL(pieces[it.pid].img)}" alt="" draggable="false"></div>`).join('')}${dollHead(who)}</div>${live ? PULL + '<div class="say" aria-live="polite"></div>' : ''}</div>`;
+    `<div class="worn${it.pid === selected && live ? ' sel' : ''}" data-pid="${it.pid}" data-slot="${it.slot}" style="${itemStyle(it)}"><img src="${blobURL(pieces[it.pid].img)}" alt="" draggable="false"></div>`).join('')}${dollHead(who)}</div>${live ? PULL + '<div class="say" aria-live="polite"></div>' : ''}</div>`;
 }
 
 async function load() {
@@ -35,7 +36,7 @@ async function load() {
   dressing = { zoi: [], jupiter: [], juno: [] };
   if (d && Array.isArray(d.items)) dressing.zoi = d.items;          // before the cats moved in
   else if (d && d.items) Object.assign(dressing, d.items);
-  for (const k of DOLL_IDS) dressing[k] = (dressing[k] || []).filter(it => pieces[it.pid]);
+  for (const k of DOLL_IDS) dressing[k] = (dressing[k] || []).filter(it => pieces[it.pid]).map(it => it.slot === 'head' && it.z < 51 ? { ...it, z: 51 } : it);
   doll = d && DOLLS[d.doll] ? d.doll : 'zoi';
   wearing = dressing[doll];
 }
@@ -86,20 +87,20 @@ function drawPicker() {
 // ---------- the stage ----------
 function drawStage(pop) {
   $('#stagebox').innerHTML = dollHTML(wearing, doll, 'live' + (selected ? ' editing' : ''));
-  if (pop) { const el = $(`.dstage .worn[data-slot="${pop}"]`); if (el) el.classList.add('pop'); const w = $('.dstage .dwrap'); w.classList.add('hop'); }
+  if (pop) { const el = $(`.dstage .worn[data-pid="${pop}"]`); if (el) el.classList.add('pop'); const w = $('.dstage .dwrap'); w.classList.add('hop'); }
   bindStage(); bindPull();
   drawTools(); drawLabel();
 }
 function drawLabel() {
   const d = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  const on = ORDER.filter(s => wearing.some(it => it.slot === s)).map(s => LABELS[s].toLowerCase());
+  const on = ORDER.filter(s => wearing.some(it => it.slot === s)).map(s => { const n = wearing.filter(it => it.slot === s).length; const l = LABELS[s].toLowerCase(); return n > 1 ? `${n} ${l === 'dress' ? 'dresses' : l + 's'}` : l; });
   const n = DOLLS[doll].name;
   $('#dlabel').innerHTML = on.length
     ? `<i>Look</i>, ${d}.<br>${on.join(', ').replace(/^./, c => c.toUpperCase())}.<br>Worn by ${n}.`
     : `<i>${n}</i>, ${DOLLS[doll].bare}`;
 }
 function drawTools() {
-  const it = wearing.find(i => i.slot === selected);
+  const it = wearing.find(i => i.pid === selected);
   $('#dtools').innerHTML = it ? `<span class="kicker">${LABELS[it.slot]}</span>
     <button class="round" data-t="smaller" aria-label="Smaller">−</button><button class="round" data-t="bigger" aria-label="Bigger">+</button>
     <button class="round" data-t="left" aria-label="Turn left">↺</button><button class="round" data-t="right" aria-label="Turn right">↻</button>
@@ -108,15 +109,17 @@ function drawTools() {
   $$('#dtools [data-t]').forEach(b => b.onclick = () => tool(b.dataset.t));
 }
 function tool(t) {
-  const it = wearing.find(i => i.slot === selected); if (!it) return;
+  const it = wearing.find(i => i.pid === selected); if (!it) return;
   if (t === 'smaller' || t === 'bigger') resize(it, it.w * (t === 'bigger' ? 1.08 : 1 / 1.08));
   if (t === 'left') it.rot = (it.rot || 0) - 4;
   if (t === 'right') it.rot = (it.rot || 0) + 4;
   if (t === 'front' || t === 'back') {
-    const lim = it.slot === 'head' ? [11, 19] : [1, 9];
-    it.z = Math.max(lim[0], Math.min(lim[1], it.z + (t === 'front' ? 1 : -1)));
+    // swap places with the neighbour in the same layer band
+    const band = wearing.filter(i => (i.slot === 'head') === (it.slot === 'head')).sort((a, b) => a.z - b.z);
+    const k = band.indexOf(it), o = band[k + (t === 'front' ? 1 : -1)];
+    if (o) { const z = it.z; it.z = o.z === z ? z + (t === 'front' ? 1 : -1) : o.z; o.z = z; remember(o); }
   }
-  if (t === 'off') { takeOff(it.slot); return; }
+  if (t === 'off') { takeOff(it.pid); return; }
   if (t === 'done') { selected = null; drawStage(); return; }
   remember(it); drawStage();
 }
@@ -128,7 +131,7 @@ function resize(it, w) {
 // the piece remembers how it sat, so next time it goes on the same way
 function remember(it) {
   const p = pieces[it.pid]; if (!p) return;
-  p.fit = { ...(p.fit || {}), [doll]: { x: it.x, y: it.y, w: it.w, rot: it.rot || 0, z: it.z } };
+  p.fit = { ...(p.fit || {}), [doll]: { x: it.x, y: it.y, w: it.w, rot: it.rot || 0 } };
   db.put('pieces', p); saveDressing();
 }
 
@@ -136,7 +139,7 @@ function bindStage() {
   const stage = $('.dstage.live'); if (!stage) return;
   const pts = new Map(); let g = null;
   const unit = () => SHEET.w / stage.getBoundingClientRect().width;
-  const live = it => { const el = $(`.dstage .worn[data-slot="${it.slot}"]`); if (el) el.style.cssText = itemStyle(it); };
+  const live = it => { const el = $(`.dstage .worn[data-pid="${it.pid}"]`); if (el) el.style.cssText = itemStyle(it); };
   stage.addEventListener('pointerdown', e => {
     if (busy || e.target.closest('.pull')) return;
     const w = e.target.closest('.worn');
@@ -144,11 +147,11 @@ function bindStage() {
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { stage.setPointerCapture(e.pointerId); } catch (_) {}
     if (pts.size === 1) {
-      const slot = w ? w.dataset.slot : null;
-      const it = wearing.find(i => i.slot === (slot || selected));
+      const slot = w ? w.dataset.pid : null;
+      const it = wearing.find(i => i.pid === (slot || selected));
       g = { kind: 'drag', slot, it, sx: e.clientX, sy: e.clientY, x0: it && it.x, y0: it && it.y, moved: false, onItem: !!w };
     } else if (pts.size === 2 && selected) {
-      const it = wearing.find(i => i.slot === selected); const [a, b] = [...pts.values()];
+      const it = wearing.find(i => i.pid === selected); const [a, b] = [...pts.values()];
       g = { kind: 'pinch', it, d0: Math.hypot(b.x - a.x, b.y - a.y), a0: Math.atan2(b.y - a.y, b.x - a.x), w0: it.w, r0: it.rot || 0, moved: true };
     }
   });
@@ -185,16 +188,19 @@ function bindStage() {
 // ---------- wearing ----------
 function wear(pid) {
   const p = pieces[pid]; if (!p || busy) return;
-  const drop = [p.slot, ...(CLASH[p.slot] || [])];
-  wearing = wearing.filter(it => !drop.includes(it.slot));
+  // Everything layers: whatever goes on last sits on top. Shoes stay underneath, headwear on the hair.
+  wearing = wearing.filter(it => it.pid !== pid);
   const d = DOLLS[doll].slots[p.slot], f = fitOf(p) || {};
-  const it = { pid, slot: p.slot, x: f.x ?? d.x, y: f.y ?? d.y, w: f.w ?? d.w, rot: f.rot || 0, z: f.z ?? d.z };
+  const clothes = wearing.filter(i => i.slot !== 'head' && i.slot !== 'shoes');
+  const z = p.slot === 'shoes' ? 1 : p.slot === 'head' ? Math.max(51, ...wearing.filter(i => i.slot === 'head').map(i => i.z + 1))
+    : Math.max(2, ...clothes.map(i => i.z + 1));
+  const it = { pid, slot: p.slot, x: f.x ?? d.x, y: f.y ?? d.y, w: f.w ?? d.w, rot: f.rot || 0, z };
   wearing.push(it);
-  saveDressing(); drawStage(p.slot); drawWardrobe();
+  saveDressing(); drawStage(pid); drawWardrobe();
 }
-function takeOff(slot) {
-  wearing = wearing.filter(it => it.slot !== slot);
-  if (selected === slot) selected = null;
+function takeOff(pid) {
+  wearing = wearing.filter(it => it.pid !== pid);
+  if (selected === pid) selected = null;
   saveDressing(); drawStage(); drawWardrobe();
 }
 
@@ -214,7 +220,7 @@ function drawWardrobe() {
       if (long) return;
       const id = b.dataset.id;
       const on = wearing.find(it => it.pid === id);
-      on ? takeOff(on.slot) : wear(id);
+      on ? takeOff(id) : wear(id);
     };
   });
 }
