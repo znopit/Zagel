@@ -8,7 +8,7 @@ const CREATURES = [
   ['wishes', 'The Willow', 'Grows a leaf for every day you keep wanting. Snaps itself if you lie to it.'],
   ['looks', 'The Dress', 'Studies everyone who walks past. Has opinions about shoulders.'],
   ['cauldron', 'The Cauldron', 'Swallows thoughts whole. Burps one back up the moment you’ve forgotten it.'],
-  ['shelf', 'The Shelf', 'Keeps the unread books in the tall bay. Sometimes pushes one forward, just a little.'],
+  ['shelf', 'The Shelf', 'Keeps everything you own and judges you for it. Has eaten one lipstick. Does not apologise.'],
   ['grimoire', 'The Grimoire', 'The most dangerous thing on the road. Look how harmless it is at night.'],
   ['home', 'The House', 'Two cats, one door, and windows that stay lit until you’re back.'],
 ];

@@ -1,8 +1,9 @@
 // Zagel local storage: everything lives in IndexedDB on this device.
 const DB_NAME = 'zagel';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 // v2 adds the dress-up wardrobe (pieces) and saved outfits; old 'looks' boards are kept as they were.
-export const STORES = ['days', 'parties', 'wishes', 'looks', 'thoughts', 'books', 'spells', 'creatures', 'meta', 'pieces', 'outfits'];
+// v3 adds the Shelf's stock (skincare, makeup, the familiars' pantry).
+export const STORES = ['days', 'parties', 'wishes', 'looks', 'thoughts', 'books', 'spells', 'creatures', 'meta', 'pieces', 'outfits', 'stock'];
 
 let dbp = null;
 function open() {
@@ -115,7 +116,7 @@ async function decode(v) {
 // Sections as they appear on the road, and which drawers each one owns.
 export const SECTIONS = [
   ['days', 'Days', ['days']], ['hat', 'Party Hat', ['parties']], ['wishes', 'Wishes', ['wishes']],
-  ['looks', 'Looks', ['pieces', 'outfits', 'looks']], ['cauldron', 'Cauldron', ['thoughts']], ['shelf', 'Shelf', ['books']],
+  ['looks', 'Looks', ['pieces', 'outfits', 'looks']], ['cauldron', 'Cauldron', ['thoughts']], ['shelf', 'Shelf', ['books', 'stock']],
   ['grimoire', 'Grimoire', ['spells', 'creatures']],
 ];
 export async function exportAll(only) {
@@ -124,7 +125,7 @@ export async function exportAll(only) {
   for (const s of pick) out.stores[s] = await encode(await db.all(s));
   // a few settings travel with their section: shelf bay names, hand-drawn hats
   if (only) {
-    const keep = m => (only.includes('shelf') && m.id === 'bays') || (only.includes('hat') && m.id.startsWith('hat-'));
+    const keep = m => (only.includes('hat') && m.id.startsWith('hat-'));
     out.stores.meta = await encode((await db.all('meta')).filter(keep));
   }
   return new Blob([JSON.stringify(out)], { type: 'application/json' });

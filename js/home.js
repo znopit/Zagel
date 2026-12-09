@@ -140,12 +140,19 @@ function placeCats() {
   j.style.opacity = op; p.style.opacity = op;
 }
 
+// the cupboard holds up a note when the familiars are running out
 async function shelfTop() {
-  const id = await getMeta('lastPulled');
-  if (!id) return;
-  const b = await db.get('books', id);
-  const el = $('#shelf-top');
-  if (b && el) el.style.fill = b.color;
+  const { hungry } = await import('./views/shelf.js');
+  const notes = await hungry();
+  const box = $('#roadbox'), c = $('.crt[data-k="shelf"]');
+  if (!notes.length || !box || !c) return;
+  const br = box.getBoundingClientRect(), cr = c.getBoundingClientRect();
+  const n = document.createElement('a');
+  n.className = 'roadnote'; n.href = '#/shelf';
+  n.innerHTML = notes.slice(0, 2).map(esc).join('<br>') + (notes.length > 2 ? `<br>+${notes.length - 2} more` : '');
+  n.style.left = Math.max(0, Math.min(br.width - 170, cr.left - br.left + cr.width * 0.55)) + 'px';
+  n.style.top = Math.max(0, cr.top - br.top - 6) + 'px';
+  box.appendChild(n);
 }
 
 // an old thought floats back up out of the cauldron

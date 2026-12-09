@@ -338,7 +338,7 @@ export const ROAD = `<svg class="road" viewBox="0 0 400 1490" role="img" aria-la
       <rect class="hit" x="-66" y="-90" width="132" height="215"/>
       <g class="bob"><g filter="url(#pencil)" stroke="#2E2C29" stroke-width="1.3">
         <line x1="-36" y1="52" x2="-38" y2="60"/><line x1="36" y1="52" x2="38" y2="60"/>
-        <rect x="-48" y="-52" width="96" height="104" fill="#E8D3B4"/>
+        <rect x="-48" y="-52" width="96" height="104" fill="#1E1C1F"/>
         <rect x="-42" y="-46" width="24" height="92" fill="#F4ECDD"/>
         <rect x="-12" y="-46" width="54" height="42" fill="#F4ECDD"/>
         <rect x="-12" y="4" width="54" height="42" fill="#F4ECDD"/>
@@ -347,11 +347,11 @@ export const ROAD = `<svg class="road" viewBox="0 0 400 1490" role="img" aria-la
           <rect x="-10" y="-30" width="5" height="26" fill="#F2C09A"/><rect x="-5" y="-26" width="5" height="22" fill="#D9CCE8"/><rect x="0" y="-32" width="6" height="28" fill="#CADBF2"/><rect x="6" y="-27" width="4" height="23" fill="#F3C6D3"/><rect x="10" y="-30" width="5" height="26" fill="#2A4EFC"/>
           <rect x="-10" y="20" width="6" height="26" fill="#86C97E"/><rect x="-4" y="16" width="5" height="30" fill="#F2DDA8"/><rect x="1" y="22" width="5" height="24" fill="#F3C6D3"/><rect x="6" y="18" width="4" height="28" fill="#D9CCE8"/>
         </g>
-        <rect id="shelf-top" x="-16" y="-84" width="34" height="32" fill="#F3C6D3"/>
+        <rect id="shelf-top" x="-16" y="-84" width="34" height="32" fill="#1E1C1F"/>
         <g class="eyes"><circle cx="-7" cy="-68" r="6" fill="#fff"/><circle cx="9" cy="-68" r="6" fill="#fff"/><circle cx="-9" cy="-66" r="2.5" fill="#141414" stroke="none"/><circle cx="7" cy="-66" r="2.5" fill="#141414" stroke="none"/></g>
       </g></g>
       <text class="lt" x="-60" y="98">Shelf<tspan class="n" dx="3" dy="-11">06</tspan></text>
-      <text class="ld" x="-60" y="116"><tspan class="ldt">Shelf</tspan>, 2026.<tspan x="-60" dy="12.5">Oak, picture books,</tspan><tspan x="-60" dy="12.5">most of them unread.</tspan></text>
+      <text class="ld" x="-60" y="116"><tspan class="ldt">Shelf</tspan>, 2026.<tspan x="-60" dy="12.5">Black oak, teeth,</tspan><tspan x="-60" dy="12.5">everything you own.</tspan></text>
     </g>
 
     <!-- 07 Grimoire : riso -->
