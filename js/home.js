@@ -213,21 +213,26 @@ function messengers() {
   const later = (f, ms) => timers.push(setTimeout(() => on && f(), ms));
   cleanup.push(() => { on = false; timers.forEach(clearTimeout); });
 
+  // off the hat, over to the empty space on the left, a little hover there, then away off the edge
   const fly = () => {
     const h = hero.getBoundingClientRect(), r = por.getBoundingClientRect();
     const x0 = r.left - h.left + r.width * .5, y0 = r.top - h.top + r.height * .39;
-    const t = $('.hero .big').getBoundingClientRect();
-    const x1 = t.left - h.left + t.width * (.25 + Math.random() * .3), y1 = t.top - h.top + t.height * .45;
+    const sub = $('.hero .sub').getBoundingClientRect(), cap = $('.hero .lede').getBoundingClientRect();
+    const xh = Math.max(46, (r.left - h.left) * .55) + (Math.random() - .5) * 20;
+    const yh = sub.bottom - h.top + (cap.top - sub.bottom) * (.38 + Math.random() * .14);
+    const xe = -90, ye = sub.top - h.top - 20 - Math.random() * 40;
     const el = document.createElement('div'); el.className = 'flyletter'; el.innerHTML = LETTER;
     el.style.left = x0 + 'px'; el.style.top = y0 + 'px';
     hero.appendChild(el);
-    const dx = x1 - x0, dy = y1 - y0, k = [];
-    for (let i = 0; i <= 10; i++) {
-      const f = i / 10, sway = Math.sin(f * Math.PI * 3) * 22 * (1 - f);
-      k.push({ offset: f, transform: `translate(${(dx * f + sway).toFixed(1)}px, ${(dy * f - Math.sin(f * Math.PI) * 40).toFixed(1)}px) rotate(${(30 - 50 * f + sway).toFixed(1)}deg) scale(${(f < .1 ? .4 + f * 6 : 1 - f * .2).toFixed(2)})`,
-        opacity: f < .08 ? f / .08 : f > .82 ? (1 - f) / .18 : 1, zIndex: f < .6 ? 4 : 0 });
-    }
-    el.animate(k, { duration: 5200, easing: 'ease-in-out' }).onfinish = () => el.remove();
+    const at = (x, y, rot, sc, op, offset) => ({ offset, opacity: op, transform: `translate(${(x - x0).toFixed(1)}px, ${(y - y0).toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc})` });
+    const k = [at(x0, y0, 30, .35, 0, 0), at(x0 - 10, y0 - 30, 18, 1, 1, .07)];
+    // the arc over to the hover point
+    for (let i = 1; i <= 6; i++) { const f = i / 6; k.push(at(x0 + (xh - x0) * f, y0 + (yh - y0) * f - Math.sin(f * Math.PI) * 50, 18 - 30 * f + Math.sin(f * 9) * 6, 1, 1, .07 + .3 * f)); }
+    // hovering: bobbing in place, looking about
+    for (let i = 1; i <= 6; i++) { const f = i / 6; k.push(at(xh + Math.sin(f * 6.3) * 8, yh + Math.sin(f * 12.6) * 7, -12 + Math.sin(f * 9.4) * 10, 1, 1, .37 + .33 * f)); }
+    // and away off the left edge
+    for (let i = 1; i <= 4; i++) { const f = i / 4; k.push(at(xh + (xe - xh) * f, yh + (ye - yh) * f + Math.sin(f * Math.PI * 2) * 10, -12 - 10 * f, 1, f > .75 ? 0 : 1, .7 + .3 * f)); }
+    el.animate(k, { duration: 7600, easing: 'linear' }).onfinish = () => el.remove();
   };
   const flyLoop = () => { fly(); later(flyLoop, 26000 + Math.random() * 22000); };
 

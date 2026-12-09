@@ -616,7 +616,7 @@ body.night.onhome .road .shelf-ink [fill="#EDB43A"]{fill:#F6E21C}
 #rrep b{color:var(--danger)}
 
 /* home: a letter off the hat, a cat in the corner */
-.flyletter{position:absolute;width:min(17vw,84px);aspect-ratio:76/48;transform-origin:50% 50%;translate:-50% -50%;pointer-events:none;z-index:4;will-change:transform,opacity}
+.flyletter{position:absolute;width:min(27vw,130px);aspect-ratio:76/48;transform-origin:50% 50%;translate:-50% -50%;pointer-events:none;z-index:4;will-change:transform,opacity}
 .flyletter svg{width:100%;height:100%;display:block;overflow:visible}
 .flyletter .wing{animation:flap .22s ease-in-out infinite alternate}
 .flyletter .wl{transform-origin:17px 22px}.flyletter .wr{transform-origin:59px 22px}
