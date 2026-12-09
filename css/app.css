@@ -529,3 +529,11 @@ body.night.onhome .roadnote{background:#E2553A;color:#090B16}
 /* at night the cupboard's outline glows yellow so it reads on the dark */
 body.night.onhome .road .shelf-ink{stroke:#F6E21C}
 body.night.onhome .road .shelf-ink [stroke="#2E2C29"]{stroke:#F6E21C}
+
+/* the road's mimic: shut until you tap it */
+.road .mopen{display:none}
+.road .crt.opened .mopen{display:inline}
+.road .crt.opened .mclosed{display:none}
+body.night.onhome .road .shelf-ink [fill="#5E9491"]{fill:#0E1022}
+body.night.onhome .road .shelf-ink [fill="#97A06F"]{fill:#1A1D33}
+body.night.onhome .road .shelf-ink [fill="#EDB43A"]{fill:#F6E21C}

@@ -336,23 +336,33 @@ export const ROAD = `<svg class="road" viewBox="0 0 400 1490" role="img" aria-la
     <!-- 06 Shelf -->
     <g class="crt" data-k="shelf" transform="translate(305 960)">
       <rect class="hit" x="-66" y="-90" width="132" height="215"/>
-      <g class="bob"><g class="shelf-ink" filter="url(#pencil)" stroke="#2E2C29" stroke-width="1.3" stroke-linejoin="round">
-        <!-- the hoarding cupboard, in the road's own language: big flat shapes, thin pencil line, googly eyes -->
-        <line x1="-34" y1="52" x2="-40" y2="64"/><line x1="34" y1="52" x2="40" y2="64"/>
-        <path d="M-46 64 L-40 64 L-36 67 M46 64 L40 64 L36 67" fill="none"/>
-        <path d="M-48 -38 Q0 -82 48 -38 L48 52 L-48 52 Z" fill="#F4ECDD"/>
-        <rect x="-40" y="-14" width="30" height="20" fill="#F3C6D3"/><rect x="-6" y="-18" width="18" height="24" fill="#E2553A"/><rect x="16" y="-10" width="24" height="16" fill="#CADBF2"/>
-        <line x1="-48" y1="6" x2="48" y2="6"/>
-        <rect x="-40" y="10" width="20" height="16" fill="#F2DDA8"/><rect x="-16" y="12" width="32" height="14" fill="#86C97E"/><rect x="20" y="8" width="20" height="18" fill="#D9CCE8"/>
-        <line x1="-48" y1="26" x2="48" y2="26"/>
-        <rect x="-48" y="30" width="96" height="22" fill="#1E1C1F"/>
-        <path d="M-36 30 L-31 40 L-26 30 Z M-16 30 L-11 40 L-6 30 Z M6 30 L11 40 L16 30 Z M26 30 L31 40 L36 30 Z" fill="#FFFFFF" stroke="none"/>
-        <g class="eyes"><circle cx="-15" cy="-40" r="10" fill="#fff"/><circle cx="15" cy="-40" r="10" fill="#fff"/><circle cx="-13" cy="-37" r="3.6" fill="#141414" stroke="none"/><circle cx="17" cy="-37" r="3.6" fill="#141414" stroke="none"/></g>
-        <path d="M-26 -42 L-4 -42 M4 -42 L26 -42" stroke-width="2"/>
+      <g class="bob"><g class="shelf-ink" filter="url(#pencil)" stroke="#2E2C29" stroke-width="1.3" stroke-linejoin="round" transform="translate(0 6) scale(1.12)">
+        <!-- a mimic treasure chest: mouth shut on the road, flung open when you tap it -->
+        <line x1="-34" y1="40" x2="-40" y2="52"/><line x1="34" y1="40" x2="40" y2="52"/><path d="M-46 52 L-40 52 L-36 55 M46 52 L40 52 L36 55" fill="none"/>
+        <rect x="-46" y="-6" width="92" height="46" fill="#5E9491"/>
+        <rect x="-30" y="-6" width="8" height="46" fill="#97A06F"/><rect x="22" y="-6" width="8" height="46" fill="#97A06F"/>
+        <path d="M-8 -4 L8 -4 L8 10 Q0 16 -8 10 Z" fill="#EDB43A"/><circle cx="0" cy="3" r="2" fill="#2E2C29" stroke="none"/>
+        <g class="mclosed">
+          <path d="M-46 -6 L-46 -34 Q0 -66 46 -34 L46 -6 Z" fill="#5E9491"/>
+          <rect x="-30" y="-48" width="8" height="42" fill="#97A06F"/><rect x="22" y="-48" width="8" height="42" fill="#97A06F"/>
+          <g class="eyes"><circle cx="-15" cy="-28" r="10" fill="#fff"/><circle cx="15" cy="-28" r="10" fill="#fff"/><circle cx="-13" cy="-25" r="3.6" fill="#141414" stroke="none"/><circle cx="17" cy="-25" r="3.6" fill="#141414" stroke="none"/></g>
+          <path d="M-26 -30 L-4 -30 M4 -30 L26 -30" stroke-width="2"/>
+          <path d="M-46 -6 Q-23 -1 0 -6 Q23 -1 46 -6" fill="none" stroke-width="1.8"/>
+          <path d="M-20 -5 L-17 2 L-14 -4" fill="#FFFFFF"/>
+          <path d="M38 -63 Q39.0 -59.0 43 -58 Q39.0 -57.0 38 -53 Q37.0 -57.0 33 -58 Q37.0 -59.0 38 -63 Z" fill="#EDB43A" stroke="none"/><path d="M-44 -57.5 Q-43.3 -54.7 -40.5 -54 Q-43.3 -53.3 -44 -50.5 Q-44.7 -53.3 -47.5 -54 Q-44.7 -54.7 -44 -57.5 Z" fill="#EDB43A" stroke="none"/>
+        </g>
+        <g class="mopen">
+          <path d="M-42 0 Q0 30 42 0 Z" fill="#7A1E2A"/><path d="M-14 6 Q-2 28 18 14 Q8 4 -14 6 Z" fill="#E87A8A"/>
+          <g transform="rotate(-24 -46 -6)"><path d="M-46 -6 L-46 -34 Q0 -66 46 -34 L46 -6 Z" fill="#5E9491"/>
+            <rect x="-30" y="-48" width="8" height="42" fill="#97A06F"/><rect x="22" y="-48" width="8" height="42" fill="#97A06F"/>
+            <circle cx="-15" cy="-28" r="10" fill="#fff"/><circle cx="15" cy="-28" r="10" fill="#fff"/><circle cx="-15" cy="-30" r="3.6" fill="#141414" stroke="none"/><circle cx="15" cy="-30" r="3.6" fill="#141414" stroke="none"/>
+            <path d="M-40 -6 L-35 4 L-30 -6 Z M-14 -6 L-9 4 L-4 -6 Z M10 -6 L15 4 L20 -6 Z M30 -6 L35 4 L40 -6 Z" fill="#FFFFFF"/></g>
+          <path d="M-34 -47 Q-32.6 -41.4 -27 -40 Q-32.6 -38.6 -34 -33 Q-35.4 -38.6 -41 -40 Q-35.4 -41.4 -34 -47 Z" fill="#EDB43A" stroke="none"/><path d="M30 -61 Q31.0 -57.0 35 -56 Q31.0 -55.0 30 -51 Q29.0 -55.0 25 -56 Q29.0 -57.0 30 -61 Z" fill="#EDB43A" stroke="none"/><path d="M2 -74 Q2.8 -70.8 6 -70 Q2.8 -69.2 2 -66 Q1.2 -69.2 -2 -70 Q1.2 -70.8 2 -74 Z" fill="#EDB43A" stroke="none"/>
+        </g>
         <rect id="shelf-top" x="0" y="0" width="0" height="0" fill="none" stroke="none"/>
       </g></g>
       <text class="lt" x="-60" y="98">Shelf<tspan class="n" dx="3" dy="-11">06</tspan></text>
-      <text class="ld" x="-60" y="116"><tspan class="ldt">Shelf</tspan>, 2026.<tspan x="-60" dy="12.5">Black oak, teeth,</tspan><tspan x="-60" dy="12.5">everything you own.</tspan></text>
+      <text class="ld" x="-60" y="116"><tspan class="ldt">Shelf</tspan>, 2026.<tspan x="-60" dy="12.5">Teal lacquer, brass, teeth.</tspan><tspan x="-60" dy="12.5">Keeps everything you own.</tspan></text>
     </g>
 
     <!-- 07 Grimoire : riso -->

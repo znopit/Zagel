@@ -32,7 +32,10 @@ export async function renderHome() {
   $$('.crt').forEach(g => g.addEventListener('click', () => {
     g.classList.remove('hop'); void g.getBoundingClientRect(); g.classList.add('hop');
     const k = g.dataset.k;
-    setTimeout(() => { location.hash = '#/' + (ROUTE[k] || ''); }, 320);
+    // the mimic flings its lid open first, then you go in
+    const mimic = g.querySelector('.mopen');
+    if (mimic) setTimeout(() => g.classList.add('opened'), 90);
+    setTimeout(() => { location.hash = '#/' + (ROUTE[k] || ''); }, mimic ? 520 : 320);
   }));
 
   // blinking
