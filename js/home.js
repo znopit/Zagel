@@ -9,6 +9,19 @@ export const MODE_BTN = `<button class="round mode" type="button" aria-label="Sw
 const ROUTE = { days: 'days', hat: 'hat', wishes: 'wishes', looks: 'looks', cauldron: 'cauldron', shelf: 'shelf', grimoire: 'grimoire', home: 'home' };
 
 let cleanup = [];
+
+// Zoi's eyelids, drawn over her own self-portrait (442 × 560): blue skin, a crayon lash line, closed for a blink
+const LIDS = `<svg class="lids" viewBox="0 0 442 560" aria-hidden="true">
+  <filter id="lidcr" x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+  <g filter="url(#lidcr)">
+    <path d="M128 432 C130 406 166 406 194 428 C196 447 187 459 160 460 C138 460 128 450 128 432Z" fill="#2C50FF"/>
+    <path d="M237 442 C240 412 288 410 313 434 C314 453 300 462 276 462 C251 462 237 455 237 442Z" fill="#2C50FF"/>
+    <g fill="none" stroke="#0E0E10" stroke-width="5.5" stroke-linecap="round">
+      <path d="M132 442 C148 455 172 456 188 444"/><path d="M147 452 l-3 8M162 455 l0 8M176 452 l3 7"/>
+      <path d="M246 446 C262 459 288 460 304 448"/><path d="M261 456 l-3 8M276 459 l0 8M291 456 l3 7"/>
+    </g>
+  </g>
+</svg>`;
 export async function renderHome() {
   cleanup.forEach(f => f()); cleanup = [];
   const view = $('#view');
@@ -17,7 +30,7 @@ export async function renderHome() {
     <div class="homegrid">
       <section class="hero">
         <div class="big">Zagel<span class="dash"></span></div>
-        <img class="portrait" src="img/zoi.png" alt="Zoi's self-portrait: blue hair, yellow party hat with two cats">
+        <div class="portrait"><img src="img/zoi.png" alt="Zoi's self-portrait: blue hair, yellow party hat with two cats">${LIDS}</div>
         <div class="sub"><span class="g">about</span> <span class="z">Zoi</span></div>
         <p class="lede"><span class="nw"><i>Zoi the witch</i>, 2026.</span><br>Put everything on a bagel and walked down the witches’ road.</p>
       </section>
@@ -58,6 +71,7 @@ export async function renderHome() {
   mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   placeCats();
   const t = setInterval(placeCats, 60000); cleanup.push(() => clearInterval(t));
+  blinkZoi();
   shelfTop();
   cauldronBubble();
 }
@@ -157,6 +171,16 @@ async function shelfTop() {
   n.style.left = Math.max(0, Math.min(br.width - 170, cr.left - br.left + cr.width * 0.55)) + 'px';
   n.style.top = Math.max(0, cr.top - br.top - 6) + 'px';
   box.appendChild(n);
+}
+
+// every few seconds she blinks (now and then twice)
+function blinkZoi() {
+  const p = $('.hero .portrait'); if (!p) return;
+  let timer = null, on = true;
+  const shut = ms => new Promise(r => { p.classList.add('shut'); setTimeout(() => { p.classList.remove('shut'); setTimeout(r, 120); }, ms); });
+  const loop = () => { timer = setTimeout(async () => { if (!on) return; await shut(130); if (Math.random() < .25) await shut(110); loop(); }, 2400 + Math.random() * 4200); };
+  loop();
+  cleanup.push(() => { on = false; clearTimeout(timer); });
 }
 
 // an old thought floats back up out of the cauldron
