@@ -616,12 +616,19 @@ body.night.onhome .road .shelf-ink [fill="#EDB43A"]{fill:#F6E21C}
 #rrep b{color:var(--danger)}
 
 /* home: a letter off the hat, a cat in the corner */
-.flyletter{position:absolute;width:34px;height:26px;margin:-13px 0 0 -17px;pointer-events:none;z-index:4;will-change:transform,opacity}
+.flyletter{position:absolute;width:min(17vw,84px);aspect-ratio:76/48;transform-origin:50% 50%;translate:-50% -50%;pointer-events:none;z-index:4;will-change:transform,opacity}
 .flyletter svg{width:100%;height:100%;display:block;overflow:visible}
-.peek{position:absolute;right:2%;bottom:0;width:64px;height:48px;overflow:hidden;z-index:4}
-.peek .pk{display:block;width:64px;height:48px;padding:0;border:0;background:none;transform:translateY(100%);transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
-.peek .pk.up{transform:translateY(3px)}
-.peek .pk svg{width:64px;height:46px;display:block}
+.flyletter .wing{animation:flap .22s ease-in-out infinite alternate}
+.flyletter .wl{transform-origin:17px 22px}.flyletter .wr{transform-origin:59px 22px}
+@keyframes flap{from{transform:scaleY(1) rotate(0)}to{transform:scaleY(.45) rotate(-8deg)}}
+.flyletter .wr{animation-name:flapr}@keyframes flapr{from{transform:scaleY(1) rotate(0)}to{transform:scaleY(.45) rotate(8deg)}}
+.portrait .hattap{position:absolute;left:28%;top:8%;width:62%;height:47%;border:0;padding:0;background:none;pointer-events:auto;cursor:pointer;clip-path:polygon(90% 0,100% 100%,0 85%);-webkit-tap-highlight-color:transparent}
+.portrait.poke{animation:poke .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes poke{0%{transform:rotate(5deg)}30%{transform:rotate(8deg) translateY(-4px)}60%{transform:rotate(3.5deg)}100%{transform:rotate(5deg)}}
+.peek{position:absolute;right:2%;bottom:0;width:100px;height:74px;overflow:hidden;z-index:4}
+.peek .pk{display:block;width:100px;height:74px;padding:0;border:0;background:none;transform:translateY(100%);transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.peek .pk.up{transform:translateY(4px)}
+.peek .pk svg{width:100px;height:72px;display:block}
 .peek .pk-shut{opacity:0}.peek .pk.blink .pk-shut{opacity:1}.peek .pk.blink .pk-eyes{opacity:0}
-.pk-say{position:absolute;right:calc(2% + 62px);bottom:22px;z-index:4;font-size:12px;font-style:italic;color:var(--muted);white-space:nowrap;animation:fadein .2s}
+.pk-say{position:absolute;right:calc(2% + 96px);bottom:36px;z-index:4;font-size:12px;font-style:italic;color:var(--muted);white-space:nowrap;animation:fadein .2s}
 @keyframes fadein{from{opacity:0}to{opacity:1}}

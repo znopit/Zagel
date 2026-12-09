@@ -3,7 +3,7 @@ import { closeSheet, openMenu } from './ui.js';
 import { renderHome } from './home.js';
 
 // Bump together with VERSION in sw.js.
-export const VERSION = '32';
+export const VERSION = '33';
 export const BUILT = '9 Dec 2026';
 
 document.getElementById('defs').innerHTML = DEFS;

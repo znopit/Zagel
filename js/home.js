@@ -30,7 +30,7 @@ export async function renderHome() {
     <div class="homegrid">
       <section class="hero">
         <div class="big">Zagel<span class="dash"></span></div>
-        <div class="portrait"><img src="img/zoi.png" alt="Zoi's self-portrait: blue hair, yellow party hat with two cats">${LIDS}</div>
+        <div class="portrait"><img src="img/zoi.png" alt="Zoi's self-portrait: blue hair, yellow party hat with two cats">${LIDS}<button class="hattap" aria-label="Tap her hat"></button></div>
         <div class="sub"><span class="g">about</span> <span class="z">Zoi</span></div>
         <p class="lede"><span class="nw"><i>Zoi the witch</i>, 2026.</span><br>Put everything on a bagel and walked down the witches’ road.</p>
       </section>
@@ -185,8 +185,16 @@ function blinkZoi() {
 
 // Now and then a letter slips off her hat and flies off behind the title (Zagel: the messenger),
 // and one of the cats peeks up at her from the corner.
-const LETTER = `<svg viewBox="0 0 40 30" aria-hidden="true"><g filter="url(#lidcr)" stroke="#141414" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-  <rect x="3" y="4" width="34" height="22" rx="1.5" fill="#FBF6E6"/><path d="M3.5 5 L20 17 L36.5 5" fill="none"/><path d="M3.5 25.5 L15 14M36.5 25.5 L25 14" fill="none" stroke-width="1.4"/></g></svg>`;
+const LETTER = `<svg viewBox="0 0 76 48" aria-hidden="true"><g filter="url(#lidcr)" stroke="#141414" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <g class="wing wl"><path d="M17 18 C10 8 2 8 1 13 C5 14 6 16 3 18 C7 19 8 21 5 23 C9 25 13 25 17 27Z" fill="#FBF6E6"/></g>
+  <g class="wing wr"><path d="M59 18 C66 8 74 8 75 13 C71 14 70 16 73 18 C69 19 68 21 71 23 C67 25 63 25 59 27Z" fill="#FBF6E6"/></g>
+  <rect x="15" y="9" width="46" height="31" rx="2" fill="#FBF6E6"/>
+  <path d="M15.5 10 L38 25 L60.5 10" fill="none"/>
+  <path d="M15.5 39.5 L28 29M60.5 39.5 L48 29" fill="none" stroke-width="1.4"/>
+  <g class="le-eyes"><circle cx="31" cy="31" r="2.6" fill="#141414" stroke="none"/><circle cx="45" cy="31" r="2.6" fill="#141414" stroke="none"/>
+  <circle cx="31.9" cy="30.1" r=".8" fill="#fff" stroke="none"/><circle cx="45.9" cy="30.1" r=".8" fill="#fff" stroke="none"/></g>
+  <path d="M26 35.5 q2 1.2 4 0M44 35.5 q2 1.2 4 0" fill="none" stroke="#F3A9B6" stroke-width="2"/>
+</g></svg>`;
 const PEEK = {
   juno: { fur: '#1C1A1E', ink: '#1C1A1E', inner: '#55444D', eye: '#DDE7B6' },
   jupiter: { fur: '#EFE2D2', ink: '#141414', inner: '#E6AFA9', eye: '#86AED3' },
@@ -219,9 +227,9 @@ function messengers() {
       k.push({ offset: f, transform: `translate(${(dx * f + sway).toFixed(1)}px, ${(dy * f - Math.sin(f * Math.PI) * 40).toFixed(1)}px) rotate(${(30 - 50 * f + sway).toFixed(1)}deg) scale(${(f < .1 ? .4 + f * 6 : 1 - f * .2).toFixed(2)})`,
         opacity: f < .08 ? f / .08 : f > .82 ? (1 - f) / .18 : 1, zIndex: f < .6 ? 4 : 0 });
     }
-    el.animate(k, { duration: 4200, easing: 'ease-in-out' }).onfinish = () => el.remove();
-    later(fly, 26000 + Math.random() * 22000);
+    el.animate(k, { duration: 5200, easing: 'ease-in-out' }).onfinish = () => el.remove();
   };
+  const flyLoop = () => { fly(); later(flyLoop, 26000 + Math.random() * 22000); };
 
   const box = document.createElement('div'); box.className = 'peek'; hero.appendChild(box);
   const peek = () => {
@@ -237,11 +245,18 @@ function messengers() {
       hero.appendChild(s); setTimeout(() => { down(); s.remove(); }, 900);
     };
     later(down, 3800);
-    later(peek, 34000 + Math.random() * 30000);
+  };
+  const peekLoop = () => { if (!$('.pk.up', box)) peek(); later(peekLoop, 34000 + Math.random() * 30000); };
+
+  // a tap on her hat: the hat wobbles and lets out a letter or a cat
+  const hat = $('.hero .hattap');
+  if (hat) hat.onclick = () => {
+    por.classList.remove('poke'); void por.offsetWidth; por.classList.add('poke');
+    if (Math.random() < .5 || $('.pk.up', box)) fly(); else peek();
   };
 
-  later(fly, 7000 + Math.random() * 5000);
-  later(peek, 15000 + Math.random() * 6000);
+  later(flyLoop, 7000 + Math.random() * 5000);
+  later(peekLoop, 15000 + Math.random() * 6000);
 }
 
 // an old thought floats back up out of the cauldron
