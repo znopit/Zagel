@@ -41,14 +41,14 @@ img{display:block}
 .hero{position:relative;padding-top:12px}
 .hero{padding-top:18px}
 .hero:after{content:'';display:block;clear:both}
-.portrait{float:right;width:78%;margin:2vw -4% 0 0;transform:rotate(5deg);position:relative;z-index:3;pointer-events:none;shape-outside:url(../img/zoi.png);shape-image-threshold:.2;shape-margin:6px}
+.portrait{float:right;width:78%;margin:-5vw 3% 0 0;transform:rotate(5deg);position:relative;z-index:3;pointer-events:none;shape-outside:url(../img/zoi.png);shape-image-threshold:.2;shape-margin:6px}
 .portrait img{width:100%}
 .big{font-family:var(--display);font-weight:600;font-size:clamp(104px,28vw,320px);line-height:.82;letter-spacing:-0.065em;position:relative;z-index:1;white-space:nowrap}
 .big .dash{display:inline-block;width:.3em;height:.068em;background:var(--ink);vertical-align:.26em;margin-left:.13em}
 .sub{position:relative;z-index:2;font-family:var(--display);font-weight:600;font-size:clamp(52px,13vw,160px);line-height:.95;letter-spacing:-0.055em;margin-top:5vw}
 .sub .g{color:#6E7279}.sub .z{color:var(--blue)}
 .lede{font-size:19px;line-height:1.45;margin-top:30px;max-width:30em}
-.homewrap .lede{text-wrap:pretty;font-size:13px;line-height:1.5;color:var(--muted);max-width:15em;margin-top:30vw}
+.homewrap .lede{text-wrap:pretty;font-size:13px;line-height:1.5;color:var(--muted);max-width:17em;clear:both;padding-top:14px;margin-top:0}
 .homewrap .lede i{font-style:italic}
 .homewrap .lede .nw{white-space:nowrap}
 .homewrap .roadcol > .sec{margin-top:34px}
@@ -281,7 +281,7 @@ body.riso .btn.ghost{background:rgba(243,238,248,.14);color:#F3EEF8;border:0}
   .homewrap .big{font-size:21vw}
   .homewrap .sub{font-size:10vw;margin-top:4.8vw}
   .homewrap .portrait{width:36%;margin:-11vw 1% 0 0}
-  .homewrap .lede{font-size:clamp(13px,1.2vw,17px);max-width:16em;margin-top:22vw}
+  .homewrap .lede{font-size:clamp(13px,1.2vw,17px);max-width:18em;padding-bottom:3vw}
   .homewrap .note{font-size:clamp(15px,1.5vw,20px)}
   .homewrap .sec{font-size:clamp(15px,1.4vw,20px)}
   .wrap.page:not(.wide){max-width:760px}
