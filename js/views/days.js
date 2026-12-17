@@ -33,21 +33,26 @@ function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0)
 
 const START_YEAR = 2026;
 const roman = n => [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
-// carved along the foot of the stone, as in every old record: a knight charging a snail. Nobody knows why.
+// carved along the foot of the stone, as in every old record: a knight charging a snail.
+// Ours: Penn, the pen pal, lance a quill, charging snail mail.
 const CHISEL = `<filter id="chis" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feOffset in="d" dy="1" result="lo"/><feFlood flood-color="#fff" flood-opacity=".55"/><feComposite in2="lo" operator="in" result="hi"/><feMerge><feMergeNode in="hi"/><feMergeNode in="d"/></feMerge></filter>`;
 // cracks and a chipped corner, so it reads as old stone
 const CRACKS = `<svg class="cracks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:1px">
   <path d="M93 13 l-2 2 l1 2 l-2 3 l1 2" vector-effect="non-scaling-stroke"/><path d="M92 15 l-1.6 .4" vector-effect="non-scaling-stroke"/>
   <path d="M3.4 62 l2 1.4 l-.6 2.4 l1.8 1.6" vector-effect="non-scaling-stroke"/><path d="M96.4 95 l-2.4 -.6 l-1.2 1.8" vector-effect="non-scaling-stroke"/></g></svg>`;
-const FRIEZE = `<svg viewBox="0 0 320 54" aria-hidden="true">${CHISEL}<g filter="url(#chis)" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M6 46 H314"/>
-  <circle cx="74" cy="18" r="5"/><path d="M69 17 h10 M74 13 v-5 l4 -2"/><path d="M74 23 v12 M74 35 l-5 10 M74 35 l5 10 M74 27 l-8 4"/>
-  <path d="M60 22 c-4 6 -2 12 4 14 c6 -2 8 -8 4 -14z"/><path d="M66 24 v10"/>
-  <path d="M76 26 L132 30"/><path d="M128 27 l6 3 l-6 3"/>
-  <path d="M58 46 c-2 -4 0 -8 4 -9 M88 46 c2 -4 0 -8 -4 -9"/>
-  <g class="snail"><path d="M144 46 c-2 -26 40 -32 46 -6 c3 14 -14 20 -22 11 c-6 -8 3 -16 9 -10"/><path d="M144 46 h56 c8 0 10 -6 10 -14 v-8 M210 24 l-5 -10 M210 24 l5 -10"/><circle cx="204.4" cy="13.4" r="1.4" fill="currentColor"/><circle cx="215.6" cy="13.4" r="1.4" fill="currentColor"/></g>
-  <path d="M248 46 c0 -10 6 -16 14 -16 c6 0 8 -6 12 -10 c4 -2 10 0 10 6 c0 4 -4 6 -8 6 M284 26 l4 -6 l1 6 M262 30 l4 -6 M270 46 v-6 M256 46 v-6 M290 46 c8 0 12 -6 10 -12" opacity=".8"/>
-  <circle cx="279" cy="24" r=".9" fill="currentColor" opacity=".8"/>
+const FRIEZE = `<svg viewBox="0 0 320 58" aria-hidden="true">${CHISEL}<g filter="url(#chis)" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 50 H314"/>
+  <g class="penn">
+   <path d="M58 10 l-4 -7 M74 10 l4 -7"/><circle cx="53.5" cy="2.5" r="2.2"/><circle cx="78.5" cy="2.5" r="2.2"/>
+   <path d="M50 22 c0 -9 7 -14 16 -14 c9 0 16 5 16 14 c0 8 -7 12 -16 12 c-9 0 -16 -4 -16 -12z"/>
+   <circle cx="60" cy="21" r="4"/><circle cx="72" cy="21" r="4"/><circle cx="61.4" cy="21.6" r="1.3" fill="currentColor"/><circle cx="73.4" cy="21.6" r="1.3" fill="currentColor"/>
+   <path d="M55 34 h22 v8 h-22z M66 34 l-3 4 h6z"/><path d="M60 42 l-3 8 M72 42 l3 8"/>
+   <path d="M50 26 c-5 2 -7 6 -6 10"/>
+   <path d="M78 30 L150 22"/><path d="M150 22 c10 -6 22 -6 30 -2 c-8 2 -18 6 -30 2z"/><path d="M158 21 l14 -2"/>
+  </g>
+  <g class="snail"><path d="M196 50 c-2 -26 40 -32 46 -6 c3 14 -14 20 -22 11 c-6 -8 3 -16 9 -10"/><path d="M196 50 h56 c8 0 10 -6 10 -14 v-8 M262 28 l-5 -10 M262 28 l5 -10"/><circle cx="256.4" cy="17.4" r="1.4" fill="currentColor"/><circle cx="267.6" cy="17.4" r="1.4" fill="currentColor"/>
+   <path d="M204 22 h22 v14 h-22z M204 22 l11 8 l11 -8"/></g>
+  <path d="M286 50 c0 -6 4 -10 9 -10 M300 50 c0 -5 3 -8 7 -8" opacity=".6"/>
 </g></svg>`;
 let editing = dayKey();
 let year = new Date().getFullYear();
@@ -95,7 +100,7 @@ async function draw() {
   $('#ny').onclick = () => { if (year < new Date().getFullYear()) { year++; draw(); } };
   mural(byKey);
   throne(all);
-  const sn = $('.frieze .snail'); if (sn) sn.onclick = () => toast('Nobody knows why. The ancients never said.');
+  const sn = $('.frieze .snail'); if (sn) sn.onclick = () => toast('Penn versus snail mail. Penn is winning.');
 }
 
 // the month's king on the throne, the last two on their pedestals
