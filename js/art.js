@@ -84,11 +84,11 @@ export const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hi
 <!-- AI lab: a genie curling out of an oil lamp -->
 <g id="c-ai"><g filter="url(#zp)" stroke="#2E2C29" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
  <line x1="-8" y1="24" x2="-10" y2="32"/><line x1="4" y1="24" x2="6" y2="32"/>
- <path d="M-22 14 C-22 4 14 4 14 14 C14 24 -22 24 -22 14Z" fill="#E7B84A"/>
- <path d="M14 12 C22 10 26 6 30 2 C28 8 24 14 14 17Z" fill="#E7B84A"/>
+ <path d="M-22 14 C-22 4 14 4 14 14 C14 24 -22 24 -22 14Z" fill="#E0884A"/>
+ <path d="M14 12 C22 10 26 6 30 2 C28 8 24 14 14 17Z" fill="#E0884A"/>
  <path d="M-22 12 C-30 10 -30 22 -21 18" fill="none" stroke-width="1.6"/>
- <path d="M-10 6 C-10 1 2 1 2 6" fill="#E7B84A"/>
- <path d="M30 2 C34 -6 24 -10 26 -18 C28 -26 20 -30 12 -28 C4 -26 2 -20 6 -14 C2 -14 -2 -10 2 -6 C6 -4 14 -6 18 -4 C24 -2 26 0 30 2Z" fill="#BFE3DC"/>
+ <path d="M-10 6 C-10 1 2 1 2 6" fill="#E0884A"/>
+ <path d="M30 2 C34 -6 24 -10 26 -18 C28 -26 20 -30 12 -28 C4 -26 2 -20 6 -14 C2 -14 -2 -10 2 -6 C6 -4 14 -6 18 -4 C24 -2 26 0 30 2Z" fill="#6FC0C8"/>
  <use href="#eyes2" x="15" y="-18"/>
  <path d="M-2 -32 l.8 2.4 l2.4 .8 l-2.4 .8 l-.8 2.4 l-.8 -2.4 l-2.4 -.8 l2.4 -.8z" fill="#F6D44A" stroke-width=".6"/>
 </g></g>
