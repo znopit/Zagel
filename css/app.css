@@ -653,8 +653,8 @@ body.night.onhome .road .shelf-ink [fill="#EDB43A"]{fill:#F6E21C}
 
 /* Days: the throne */
 .throne{position:relative;max-width:420px;margin:26px auto 0;aspect-ratio:360/330}
-.throne img{width:100%;height:100%;display:block;opacity:0;transition:opacity .4s}
-.throne img.in{opacity:1}
+#thimg{width:100%;height:100%;display:block;opacity:0;transition:opacity .4s}
+#thimg.in{opacity:1}
 .throne button{position:absolute;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
 .throne .ped.l{left:2%;top:52%;width:23%;height:38%}
 .throne .ped.r{right:2%;top:52%;width:23%;height:38%}
@@ -666,3 +666,12 @@ body.night.onhome .road .shelf-ink [fill="#EDB43A"]{fill:#F6E21C}
 .dsay{position:absolute;right:31%;top:4%;max-width:56%;background:var(--paper);border:1px solid var(--ink);border-radius:14px 14px 4px 14px;padding:8px 11px;font-size:12.5px;line-height:1.4;color:var(--ink);opacity:0;transform:translateY(6px) scale(.96);transform-origin:100% 100%;transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
 .dsay.on{opacity:1;transform:none}
 .dsay b{font-weight:500;letter-spacing:.04em;font-size:11px}
+.throne .court{left:50%;transform:translateX(-50%);bottom:-3%;height:15%;min-width:30%;display:flex;align-items:flex-end;justify-content:center;gap:0}
+.throne .court img{height:100%;width:auto;aspect-ratio:1;margin:0 -4px;animation:courtin .4s cubic-bezier(.3,1.5,.5,1) backwards}
+.throne .court img:nth-child(2){animation-delay:.06s}.throne .court img:nth-child(3){animation-delay:.12s}.throne .court img:nth-child(4){animation-delay:.18s}
+@keyframes courtin{from{transform:translateY(8px);opacity:0}}
+.throne .court span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.throne .court .seed{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin-bottom:8px;border:1.5px dashed var(--ink);border-radius:50%;font-style:normal;font-size:20px;background:var(--paper);animation:seedpulse 2.4s ease-in-out infinite}
+@keyframes seedpulse{50%{transform:scale(1.08)}}
+.thcap{margin-top:36px}
+.throw{justify-content:center;margin-top:4px}

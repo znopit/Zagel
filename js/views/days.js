@@ -52,17 +52,9 @@ async function draw() {
   $('#view').innerHTML = `<div class="wrap wide page">
     ${pageTop()}
     ${pageTitle('Days', '01', 'The bagel', 'Feed the bagel a seed a day. By December it’s crawling with creatures.')}
-    <div class="throne" id="throne"><img alt="This month’s throne" id="thimg"><button class="ped l" aria-label="Last month’s king"></button><button class="ped r" aria-label="The king before"></button><button class="seat" aria-label="This month"></button><button class="drag" aria-label="The dragon"></button><p class="dsay" id="dsay"></p></div>
+    <div class="throne" id="throne"><img alt="This month’s throne" id="thimg"><button class="ped l" aria-label="Last month’s king"></button><button class="ped r" aria-label="The king before"></button><button class="seat" aria-label="This month"></button><button class="drag" aria-label="The dragon"></button><p class="dsay" id="dsay"></p><button class="court" id="feed" aria-label="Today’s seed"></button></div>
     <p class="thcap" id="thcap"></p>
-    <div class="yest">
-      <span class="kicker" style="flex:none">Yesterday</span>
-      ${y && (y.tags.length || y.note) ? `<div class="tags">${y.tags.map(t => tagSVG(t, 34)).join('')}</div><span class="muted" style="font-size:14px">${esc(y.note || y.tags.map(t => LABEL[t]).join(', '))}</span>` : `<span class="muted" style="font-size:14px">The bagel went hungry. It forgives you.</span>`}
-    </div>
-
-    <div class="row" style="margin-top:22px">
-      <button class="btn" id="feed">${byKey[dayKey()] ? 'Today’s seed' : 'Feed today’s seed'}</button>
-      <button class="btn ghost" id="other">Another day</button>
-    </div>
+    <div class="row throw"><button class="linkish" id="other">Another day</button></div>
 
     <div class="yearnav"><button class="round" id="py" aria-label="Previous year" style="${year <= START_YEAR ? 'visibility:hidden' : ''}">←</button><b>${year}</b><button class="round" id="ny" aria-label="Next year" style="${year >= new Date().getFullYear() ? 'visibility:hidden' : ''}">→</button></div>
     <div class="mural" id="mural">${MONTHS.map((m, i) => `<div class="month" data-m="${i}"><span class="ml">${String(i + 1).padStart(2, '0')} ${m} · <span class="cnt">0</span></span></div>`).join('')}</div>
@@ -70,6 +62,12 @@ async function draw() {
   </div>`;
 
   $('#feed').onclick = () => editDay(dayKey());
+  // today's creatures stand on the rug before the throne; until then, an empty place waits there
+  const today = byKey[dayKey()];
+  $('#feed').innerHTML = today && today.tags.length
+    ? `${today.tags.map(t => `<img data-t="${t}" alt="${esc(LABEL[t] || '')}">`).join('')}<span>Today</span>`
+    : `<i class="seed">+</i><span>Feed today</span>`;
+  $$('#feed img').forEach(i => spriteURL(i.dataset.t).then(u => { i.src = u; }));
   $('#other').onclick = () => { const n = new Date(); openMonth(n.getFullYear(), n.getMonth()); };
   $('#py').onclick = () => { if (year > START_YEAR) { year--; draw(); } };
   $('#ny').onclick = () => { if (year < new Date().getFullYear()) { year++; draw(); } };
