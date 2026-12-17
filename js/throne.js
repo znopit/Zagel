@@ -42,19 +42,19 @@ const kingName = r => r.kings.length > 1 ? `${NAME[r.kings[0]]} and ${NAME[r.kin
 const holds = (r, now) => now ? (r.kings.length > 1 || PLURAL[r.kings[0]] ? 'hold' : 'holds') : 'held';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function caption(r, current) {
-  const when = `<i>${MONTHS[r.m]}</i>, ${r.y}.`;
-  if (!r.kings.length) return current ? `${when} The throne is empty. Feed the bagel and someone will take it.` : `${when} Nobody held the throne. The dragon had the month to itself.`;
+// under the throne: just who holds it, and who's close behind. The treaty is the dragon's to tell (tap it).
+export function caption(r) {
+  if (!r.kings.length) return 'The throne is empty. Feed the bagel and someone will take it.';
   const days = n => `${n} day${n === 1 ? '' : 's'}`;
-  let line = `${when} ${cap(kingName(r))} ${holds(r, current)} the throne${r.kings.length > 1 ? `, ${days(r.n)} each` : ` for ${days(r.n)}`}.`;
-  if (current) {
-    const left = new Date(r.y, r.m + 1, 0).getDate() - new Date().getDate();
-    if (r.runner) line += ` Close behind: ${NAME[r.runner[0]]}, ${r.runner[1]}.`;
-    if (left > 0) line += ` ${left} day${left === 1 ? '' : 's'} left to take it.`;
-  }
-  return `${line}<br><span class="treaty">${r.mood} wins. ${treaty(r)}</span>`;
+  const who = r.kings.length > 1 ? `<i>${cap(NAME[r.kings[0]])}</i> and <i>${NAME[r.kings[1]]}</i> share` : `<i>${cap(NAME[r.kings[0]])}</i> ${holds(r, true)}`;
+  return `${who} the throne · ${days(r.n)}${r.runner ? `<span class="behind">close behind: ${NAME[r.runner[0]]} · ${r.runner[1]}</span>` : ''}`;
 }
-
+// a past month, on its pedestal
+export function story(r) {
+  const when = `<i>${MONTHS[r.m]}</i>, ${r.y}.`;
+  if (!r.kings.length) return `${when} Nobody held the throne. The dragon had the month to itself.`;
+  return `${when} ${cap(kingName(r))} held the throne for ${r.n} day${r.n === 1 ? '' : 's'}.<br><i>${r.mood} wins.</i> ${treaty(r)}`;
+}
 // ---------- the picture ----------
 function S() {
   const f = [];
