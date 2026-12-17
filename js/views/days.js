@@ -1,6 +1,7 @@
 import { db } from '../db.js';
 import { DEFS, TAGS, OLD_TAGS, tagSVG } from '../art.js';
 import { $, $$, esc, openSheet, closeSheet, onSheetClose, sheetHead, dayKey, niceDate, pageTop, pageTitle } from '../ui.js';
+import { reign, caption, picture } from '../throne.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LABEL = Object.fromEntries([...TAGS, ...OLD_TAGS].map(t => [t.id, t.label]));
@@ -51,6 +52,8 @@ async function draw() {
   $('#view').innerHTML = `<div class="wrap wide page">
     ${pageTop()}
     ${pageTitle('Days', '01', 'The bagel', 'Feed the bagel a seed a day. By December it’s crawling with creatures.')}
+    <div class="throne" id="throne"><img alt="This month’s throne" id="thimg"><button class="ped l" aria-label="Last month’s king"></button><button class="ped r" aria-label="The king before"></button><button class="seat" aria-label="This month"></button></div>
+    <p class="thcap" id="thcap"></p>
     <div class="yest">
       <span class="kicker" style="flex:none">Yesterday</span>
       ${y && (y.tags.length || y.note) ? `<div class="tags">${y.tags.map(t => tagSVG(t, 34)).join('')}</div><span class="muted" style="font-size:14px">${esc(y.note || y.tags.map(t => LABEL[t]).join(', '))}</span>` : `<span class="muted" style="font-size:14px">The bagel went hungry. It forgives you.</span>`}
@@ -71,6 +74,19 @@ async function draw() {
   $('#py').onclick = () => { if (year > START_YEAR) { year--; draw(); } };
   $('#ny').onclick = () => { if (year < new Date().getFullYear()) { year++; draw(); } };
   mural(byKey);
+  throne(all);
+}
+
+// the month's king on the throne, the last two on their pedestals
+function throne(all) {
+  const n = new Date(), at = k => { const d = new Date(n.getFullYear(), n.getMonth() - k, 1); return reign(all, d.getFullYear(), d.getMonth()); };
+  const now = at(0), p1 = at(1), p2 = at(2);
+  $('#thcap').innerHTML = caption(now, true);
+  picture(now, p1, p2).then(u => { const i = $('#thimg'); if (i) { i.src = u; i.classList.add('in'); } });
+  const past = r => openSheet(`${sheetHead(`${['January','February','March','April','May','June','July','August','September','October','November','December'][r.m]} ${r.y}`)}<p class="intro">${caption(r, false)}</p>`);
+  $('#throne .ped.l').onclick = () => past(p1);
+  $('#throne .ped.r').onclick = () => past(p2);
+  $('#throne .seat').onclick = () => openMonth(n.getFullYear(), n.getMonth());
 }
 
 async function mural(byKey) {
