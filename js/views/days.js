@@ -1,6 +1,6 @@
 import { db } from '../db.js';
 import { DEFS, TAGS, OLD_TAGS, tagSVG } from '../art.js';
-import { $, $$, esc, openSheet, closeSheet, onSheetClose, sheetHead, dayKey, niceDate, pageTop, pageTitle } from '../ui.js';
+import { $, $$, esc, toast, openSheet, closeSheet, onSheetClose, sheetHead, dayKey, niceDate, pageTop, pageTitle } from '../ui.js';
 import { reign, caption, story, treaty, picture } from '../throne.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -32,6 +32,23 @@ function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = M
 function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 
 const START_YEAR = 2026;
+const roman = n => [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+// carved along the foot of the stone, as in every old record: a knight charging a snail. Nobody knows why.
+const CHISEL = `<filter id="chis" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feOffset in="d" dy="1" result="lo"/><feFlood flood-color="#fff" flood-opacity=".55"/><feComposite in2="lo" operator="in" result="hi"/><feMerge><feMergeNode in="hi"/><feMergeNode in="d"/></feMerge></filter>`;
+// cracks and a chipped corner, so it reads as old stone
+const CRACKS = `<svg class="cracks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:1px">
+  <path d="M93 13 l-2 2 l1 2 l-2 3 l1 2" vector-effect="non-scaling-stroke"/><path d="M92 15 l-1.6 .4" vector-effect="non-scaling-stroke"/>
+  <path d="M3.4 62 l2 1.4 l-.6 2.4 l1.8 1.6" vector-effect="non-scaling-stroke"/><path d="M96.4 95 l-2.4 -.6 l-1.2 1.8" vector-effect="non-scaling-stroke"/></g></svg>`;
+const FRIEZE = `<svg viewBox="0 0 320 54" aria-hidden="true">${CHISEL}<g filter="url(#chis)" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 46 H314"/>
+  <circle cx="74" cy="18" r="5"/><path d="M69 17 h10 M74 13 v-5 l4 -2"/><path d="M74 23 v12 M74 35 l-5 10 M74 35 l5 10 M74 27 l-8 4"/>
+  <path d="M60 22 c-4 6 -2 12 4 14 c6 -2 8 -8 4 -14z"/><path d="M66 24 v10"/>
+  <path d="M76 26 L132 30"/><path d="M128 27 l6 3 l-6 3"/>
+  <path d="M58 46 c-2 -4 0 -8 4 -9 M88 46 c2 -4 0 -8 -4 -9"/>
+  <g class="snail"><path d="M144 46 c-2 -26 40 -32 46 -6 c3 14 -14 20 -22 11 c-6 -8 3 -16 9 -10"/><path d="M144 46 h56 c8 0 10 -6 10 -14 v-8 M210 24 l-5 -10 M210 24 l5 -10"/><circle cx="204.4" cy="13.4" r="1.4" fill="currentColor"/><circle cx="215.6" cy="13.4" r="1.4" fill="currentColor"/></g>
+  <path d="M248 46 c0 -10 6 -16 14 -16 c6 0 8 -6 12 -10 c4 -2 10 0 10 6 c0 4 -4 6 -8 6 M284 26 l4 -6 l1 6 M262 30 l4 -6 M270 46 v-6 M256 46 v-6 M290 46 c8 0 12 -6 10 -12" opacity=".8"/>
+  <circle cx="279" cy="24" r=".9" fill="currentColor" opacity=".8"/>
+</g></svg>`;
 let editing = dayKey();
 let year = new Date().getFullYear();
 
@@ -51,13 +68,18 @@ async function draw() {
 
   $('#view').innerHTML = `<div class="wrap wide page">
     ${pageTop()}
-    ${pageTitle('Days', '01', 'The bagel', 'Feed the bagel a seed a day. By December it’s crawling with creatures.')}
+    ${pageTitle('Days', '01', 'The bagel', 'A seed a day. Whoever turns up most takes the throne, and the dragon has to deal with them.')}
     <div class="throne" id="throne"><img alt="This month’s throne" id="thimg"><button class="ped l" aria-label="Last month’s king"></button><button class="ped r" aria-label="The king before"></button><button class="seat" aria-label="This month"></button><button class="drag" aria-label="The dragon"></button><p class="dsay" id="dsay"></p><button class="court" id="feed" aria-label="Today’s seed"></button></div>
     <p class="thcap" id="thcap"></p>
     <div class="row throw"><button class="linkish" id="other">Another day</button></div>
 
-    <div class="yearnav"><button class="round" id="py" aria-label="Previous year" style="${year <= START_YEAR ? 'visibility:hidden' : ''}">←</button><b>${year}</b><button class="round" id="ny" aria-label="Next year" style="${year >= new Date().getFullYear() ? 'visibility:hidden' : ''}">→</button></div>
-    <div class="mural" id="mural">${MONTHS.map((m, i) => `<div class="month" data-m="${i}"><span class="ml">${String(i + 1).padStart(2, '0')} ${m} · <span class="cnt">0</span></span></div>`).join('')}</div>
+    <section class="stele">${CRACKS}
+      <p class="inscr">The annals of the bagel</p>
+      <div class="yearnav"><button class="round" id="py" aria-label="Previous year" style="${year <= START_YEAR ? 'visibility:hidden' : ''}">←</button><b title="${year}">${roman(year)}</b><button class="round" id="ny" aria-label="Next year" style="${year >= new Date().getFullYear() ? 'visibility:hidden' : ''}">→</button></div>
+      <p class="inscr sm">as carved by the ancients, one creature a day</p>
+      <div class="mural" id="mural">${MONTHS.map((m, i) => `<div class="month" data-m="${i}"><span class="ml"><b>${roman(i + 1)}</b>${m} · <span class="cnt">0</span></span></div>`).join('')}</div>
+      <div class="frieze">${FRIEZE}</div>
+    </section>
     <p class="note">Tap a creature for its day, a month for its calendar.</p>
   </div>`;
 
@@ -73,6 +95,7 @@ async function draw() {
   $('#ny').onclick = () => { if (year < new Date().getFullYear()) { year++; draw(); } };
   mural(byKey);
   throne(all);
+  const sn = $('.frieze .snail'); if (sn) sn.onclick = () => toast('Nobody knows why. The ancients never said.');
 }
 
 // the month's king on the throne, the last two on their pedestals
