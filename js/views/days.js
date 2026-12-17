@@ -85,7 +85,7 @@ async function draw() {
       <div class="mural" id="mural">${MONTHS.map((m, i) => `<div class="month" data-m="${i}"><span class="ml"><b>${roman(i + 1)}</b>${m} · <span class="cnt">0</span></span></div>`).join('')}</div>
       <div class="frieze">${FRIEZE}</div>
     </section>
-    <p class="note">Tap a creature for its day, a month for its calendar.</p>
+    <p class="frcap"><i>Penn versus snail mail</i>, the frieze. Penn is winning.</p>
   </div>`;
 
   $('#feed').onclick = () => editDay(dayKey());
@@ -100,7 +100,6 @@ async function draw() {
   $('#ny').onclick = () => { if (year < new Date().getFullYear()) { year++; draw(); } };
   mural(byKey);
   throne(all);
-  const sn = $('.frieze .snail'); if (sn) sn.onclick = () => toast('Penn versus snail mail. Penn is winning.');
 }
 
 // the month's king on the throne, the last two on their pedestals

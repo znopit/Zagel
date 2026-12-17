@@ -690,4 +690,5 @@ body.night.onhome .road .shelf-ink [fill="#EDB43A"]{fill:#F6E21C}
 .stele .frieze{color:var(--cut);border-top:1.5px solid #C4BDB0;margin-top:6px;padding:4px 10px 0}
 .stele .frieze svg{display:block;width:100%;max-width:420px;margin:0 auto}
 .stele .cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#8C8477}
-.stele .frieze .snail{cursor:pointer;pointer-events:bounding-box}
+.frcap{text-align:center;font-size:13px;color:var(--muted);margin-top:10px}
+.frcap i{color:var(--ink)}
