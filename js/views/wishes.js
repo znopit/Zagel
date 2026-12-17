@@ -7,10 +7,18 @@ function twig(leaves, ripe, snapped) {
     const c = ripe && i % 2 === 0 ? '#EBD98C' : ripe ? '#D9C25A' : '#86C97E';
     return `<ellipse cx="${x}" cy="${y}" rx="4" ry="11" fill="${c}" stroke="#2E2C29" stroke-width="1" transform="rotate(${r} ${x} ${y})"/>`;
   }).join('');
-  const stem = snapped
-    ? `<path d="M0 40 L0 6" stroke="#2E2C29" stroke-width="9" stroke-linecap="round"/><path d="M0 40 L0 6" stroke="#DCCBA2" stroke-width="6.5" stroke-linecap="round"/><g transform="rotate(38 0 2)"><path d="M0 0 L0 -22 Q-2 -34 -12 -48 M0 -22 Q3 -34 14 -46" fill="none" stroke="#2E2C29" stroke-width="8" stroke-linecap="round"/><path d="M0 0 L0 -22 Q-2 -34 -12 -48 M0 -22 Q3 -34 14 -46" fill="none" stroke="#DCCBA2" stroke-width="5.5" stroke-linecap="round"/>${lv}</g><path d="M-6 4 l4 -4 l3 4 l4 -4" fill="none" stroke="#E0391F" stroke-width="1.6"/>`
-    : `<path d="M0 40 L0 -6 Q-2 -26 -14 -46 M0 -6 Q4 -26 16 -44" fill="none" stroke="#2E2C29" stroke-width="9" stroke-linecap="round"/><path d="M0 40 L0 -6 Q-2 -26 -14 -46 M0 -6 Q4 -26 16 -44" fill="none" stroke="#DCCBA2" stroke-width="6.5" stroke-linecap="round"/>${lv}`;
-  return `<svg viewBox="-34 -56 68 104" width="64" aria-hidden="true"><g filter="url(#zp)">${stem}<circle cx="-4" cy="10" r="3.6" fill="#fff" stroke="#2E2C29"/><circle cx="5" cy="10" r="3.6" fill="#fff" stroke="#2E2C29"/><circle cx="-3.4" cy="${snapped ? 11 : 9}" r="1.5" fill="#141414"/><circle cx="5.6" cy="${snapped ? 11 : 9}" r="1.5" fill="#141414"/></g></svg>`;
+  // a wish that came true: snapped clean and made into a wand (gold thread grip, a star, two leaves left on)
+  if (snapped) return `<svg viewBox="-34 -60 68 108" width="64" aria-hidden="true"><g filter="url(#zp)" stroke-linecap="round"><g transform="rotate(-14 0 10)">
+    <path d="M0 40 L0 -34" stroke="#2E2C29" stroke-width="8.6"/><path d="M0 40 L0 -34" stroke="#DCCBA2" stroke-width="6"/>
+    <path d="M-4 36 l8 -3 M-4 31 l8 -3 M-4 26 l8 -3 M-4 21 l8 -3" stroke="#D9A82E" stroke-width="2.2"/>
+    <ellipse cx="-7" cy="-20" rx="3.6" ry="9" fill="#86C97E" stroke="#2E2C29" transform="rotate(-40 -7 -20)"/>
+    <ellipse cx="7" cy="-10" rx="3.6" ry="9" fill="#86C97E" stroke="#2E2C29" transform="rotate(40 7 -10)"/>
+    <path d="M0 -50 l3 7 l7.5 .8 l-5.7 4.8 l1.8 7.4 l-6.6 -4 l-6.6 4 l1.8 -7.4 l-5.7 -4.8 l7.5 -.8z" fill="#F6D44A" stroke="#2E2C29" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="-4" cy="6" r="3.6" fill="#fff" stroke="#2E2C29"/><circle cx="5" cy="6" r="3.6" fill="#fff" stroke="#2E2C29"/><circle cx="-3.4" cy="5.4" r="1.5" fill="#141414"/><circle cx="5.6" cy="5.4" r="1.5" fill="#141414"/></g>
+    <path class="twinkle" d="M18 -46 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z M-20 -30 l.8 2.4 l2.4 .8 l-2.4 .8 l-.8 2.4 l-.8 -2.4 l-2.4 -.8 l2.4 -.8z" fill="#F6D44A" stroke="#2E2C29" stroke-width=".7"/>
+  </g></svg>`;
+  const stem = `<path d="M0 40 L0 -6 Q-2 -26 -14 -46 M0 -6 Q4 -26 16 -44" fill="none" stroke="#2E2C29" stroke-width="9" stroke-linecap="round"/><path d="M0 40 L0 -6 Q-2 -26 -14 -46 M0 -6 Q4 -26 16 -44" fill="none" stroke="#DCCBA2" stroke-width="6.5" stroke-linecap="round"/>${lv}`;
+  return `<svg viewBox="-34 -56 68 104" width="64" aria-hidden="true"><g filter="url(#zp)">${stem}<circle cx="-4" cy="10" r="3.6" fill="#fff" stroke="#2E2C29"/><circle cx="5" cy="10" r="3.6" fill="#fff" stroke="#2E2C29"/><circle cx="-3.4" cy="9" r="1.5" fill="#141414"/><circle cx="5.6" cy="9" r="1.5" fill="#141414"/></g></svg>`;
 }
 
 let photo = null;

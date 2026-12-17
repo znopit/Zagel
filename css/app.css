@@ -200,6 +200,8 @@ textarea.field{resize:vertical;min-height:60px;line-height:1.5}
 .wish .twig{flex:none;width:64px}
 .wish img.thumb{width:72px;height:90px;object-fit:cover;flex:none}
 .wish .snap{animation:snap .5s}
+.wish .twinkle{animation:twinkle 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes snap{30%{transform:rotate(-14deg)}60%{transform:rotate(10deg) translateY(4px)}}
 
 /* cauldron */

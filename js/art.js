@@ -87,7 +87,6 @@ export const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hi
  <path d="M-14 20 L-10 9 H10 L14 20Z" fill="#6E5AA8"/><path d="M-12 14.5 H12" fill="none" stroke="#F6D44A" stroke-width="1.6"/>
  <circle cx="0" cy="-8" r="18" fill="#C9DDF6"/>
  <path d="M-12 -14 q6 -8 14 -6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
- <path d="M-9 -2 q9 6 18 0" fill="none" stroke="#EE9BC0" stroke-width="1.4" stroke-linecap="round"/>
  <path d="M8 -20 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z" fill="#F6D44A" stroke-width=".7"/>
  <path d="M22 -24 l.8 2.4 l2.4 .8 l-2.4 .8 l-.8 2.4 l-.8 -2.4 l-2.4 -.8 l2.4 -.8z M-24 -6 l.7 2 l2 .7 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7 l2 -.7z" fill="#F6D44A" stroke-width=".6"/>
  <use href="#eyes2" y="-9"/>
@@ -429,12 +428,12 @@ export const TAGS = [
   { id: 'draw', label: 'Drawing', group: 'MAKE' },
   { id: 'lines', label: 'Lines', group: 'MAKE' },
   { id: 'ai', label: 'AI lab', group: 'MAKE' },
-  { id: 'penpal', label: 'Pen Pal', group: 'MAKE' },
+  { id: 'read', label: 'Reading', group: 'MAKE' },
   { id: 'sushi', label: 'Out & eating', group: 'PLAY' },
   { id: 'show', label: 'Shows & films', group: 'PLAY' },
   { id: 'game', label: 'Games', group: 'PLAY' },
   { id: 'travel', label: 'Travel', group: 'PLAY' },
-  { id: 'read', label: 'Reading', group: 'LIVE' },
+  { id: 'penpal', label: 'Penn', group: 'LIVE' },
   { id: 'outfit', label: 'Good outfit', group: 'LIVE' },
   { id: 'friends', label: 'Friends', group: 'LIVE' },
   { id: 'lazy', label: 'Lazy day', group: 'LIVE' },
