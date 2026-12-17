@@ -20,6 +20,21 @@ export function openSheet(html, after) {
   $('#sheet').scrollTop = 0;
   if (after) after($('#sheet-in'));
 }
+// a photo, big, over everything; tap anywhere to put it down
+export function showImage(src, alt = '') {
+  const v = document.createElement('div'); v.className = 'imgview';
+  v.innerHTML = `<img src="${src}" alt="${esc(alt)}"><button class="btn ghost small" aria-label="Close">Close ×</button>`;
+  v.onclick = () => { v.classList.add('out'); setTimeout(() => v.remove(), 200); };
+  document.body.appendChild(v);
+}
+// names (brands, authors, titles in any language) shouldn't be "corrected" by the keyboard
+function noCorrect(root) {
+  root.querySelectorAll('input.field:not([type]), input.field[type=text], input.field[type=search], input[type=search]').forEach(i => {
+    i.setAttribute('autocorrect', 'off'); i.setAttribute('spellcheck', 'false'); i.setAttribute('autocomplete', 'off');
+  });
+}
+const mo = new MutationObserver(recs => recs.forEach(r => noCorrect(r.target)));
+['#view', '#sheet-in'].forEach(sel => { const n = document.querySelector(sel); if (n) mo.observe(n, { childList: true }); });
 export function closeSheet() {
   document.body.classList.remove('sheet-open');
   if (onClose) { const f = onClose; onClose = null; f(); }

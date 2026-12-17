@@ -632,3 +632,19 @@ body.night.onhome .road .shelf-ink [fill="#EDB43A"]{fill:#F6E21C}
 .peek .pk-shut{opacity:0}.peek .pk.blink .pk-shut{opacity:1}.peek .pk.blink .pk-eyes{opacity:0}
 .pk-say{position:absolute;right:calc(2% + 96px);bottom:36px;z-index:4;font-size:12px;font-style:italic;color:var(--muted);white-space:nowrap;animation:fadein .2s}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* wishes: open one, see the photo */
+.wname,.thumbb{background:none;border:0;padding:0;text-align:left;color:inherit;display:block}
+.wphoto .row{margin-top:8px;gap:18px}
+.wbig{display:block;background:none;border:0;padding:0;width:100%}
+.wbig img{width:100%;max-height:46vh;object-fit:contain;background:var(--paper-2)}
+.imgview{position:fixed;inset:0;z-index:200;background:rgba(14,14,16,.97);display:flex;align-items:center;justify-content:center;padding:20px;animation:fadein .2s}
+.imgview img{max-width:100%;max-height:100%;object-fit:contain}
+.imgview .btn{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:16px;background:rgba(255,255,255,.14);color:#fff}
+.imgview.out{opacity:0;transition:opacity .2s}
+
+/* shelf: every spellbook as a list */
+.mimic .bookbtns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.blist{margin-top:10px}
+.blist h6{font-family:var(--display);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 2px}
+.blist .bli{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:11px 0;font-size:17px;color:var(--ink)}

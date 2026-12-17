@@ -12,7 +12,7 @@ const PAL = ['#E2553A', '#EDB43A', '#8FB27F', '#6E86C7', '#C39BD3'];
 const SOFT = ['#F2C9C2', '#BFD6E6', '#D9E6C3', '#F0D9A8', '#D9C9EC', '#F6D2B8'];
 const T = { body: '#1E1C1F', dark: '#0E0D0F', bay: '#EEE7DA', mouth: '#2E2A2E', throat: '#050405', label: '#D8D2C6', iris: '#8FB27F' };
 
-const norm = s => (s || '').toLowerCase().replace(/[\s·.,:;'"’“”!?()\-_/《》「」]/g, '');
+const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s·.,:;'"’“”!?()\-_/《》「」]/g, '');
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 
 // ---------- what each thing looks like ----------
@@ -173,16 +173,17 @@ function drawCab() {
     <div class="bay books" data-cat="books"><h4><span>Spellbooks</span><button class="addin" data-add="books" aria-label="Add a picture book">+</button><span class="sub">${books.length} picture book${books.length === 1 ? '' : 's'}</span></h4>
       <div class="spines" id="spines">${sorted.map(b => spineHTML(b, authors)).join('') || '<span class="empty-bay">No spellbooks yet. Add one, or paste a whole list.</span>'}</div>
       <div class="plank"></div>
-      <button class="paste" id="paste">Paste a list</button></div>`;
+      <div class="bookbtns">${books.length ? '<button class="paste" id="allbooks">See them all</button>' : ''}<button class="paste" id="paste">Paste a list</button></div></div>`;
   // familiars peek out of a hungry bay
   $$('.bay.hungry').forEach(b => b.insertAdjacentHTML('beforeend', `<svg class="peek" viewBox="0 0 66 36" aria-hidden="true"><g filter="url(#sh-cr)">${FACES[b.dataset.pet]}</g></svg>`));
   $$('#cab .item').forEach(b => b.onclick = () => itemSheet(b.dataset.id));
   $$('#cab [data-add]').forEach(b => b.onclick = () => b.dataset.add === 'books' ? bookSheet() : addSheet(b.dataset.add));
   $$('#cab .sp').forEach(b => b.onclick = () => bookView(b.dataset.book));
   $('#paste').onclick = pasteSheet;
+  const ab = $('#allbooks'); if (ab) ab.onclick = listSheet;
   if (q) drawAnswer();
 }
-const byAuthor = (a, b) => (norm(a.author) || '~').localeCompare(norm(b.author) || '~') || norm(a.title).localeCompare(norm(b.title));
+const byAuthor = (a, b) => (!a.author - !b.author) || norm(a.author).localeCompare(norm(b.author)) || norm(a.title).localeCompare(norm(b.title));
 
 // ---------- asking the cupboard ----------
 function say(text) { const b = $('#mbub'); if (b) { b.innerHTML = text; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } }
@@ -304,6 +305,12 @@ function itemSheet(id) {
 }
 
 // ---------- spellbooks ----------
+// bring a spine into view by sliding the shelf sideways only (the page itself stays put,
+// so a tap that follows lands where the finger meant it to)
+function slideTo(sp) {
+  const row = sp.parentElement; if (!row) return;
+  row.scrollTo({ left: sp.offsetLeft - row.clientWidth / 2 + sp.offsetWidth / 2, behavior: 'smooth' });
+}
 function findBook(title) { const n = norm(title); return n ? books.find(b => norm(b.title) === n) : null; }
 function catchDupe(b) {
   closeSheet();
@@ -330,7 +337,8 @@ function bookSheet(title = '') {
       await db.put('books', b); books.push(b);
       closeSheet(); const inp = $('#askq'); if (inp) { inp.value = ''; q = ''; }
       drawCab(); drawAnswer();
-      const s = $(`#cab .sp[data-book="${b.id}"]`); if (s) { s.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); s.classList.add('drop'); }
+      const s = $(`#cab .sp[data-book="${b.id}"]`);
+      if (s) { slideTo(s); s.classList.add('drop'); }
       say('Another spellbook. <b>Mine.</b>');
     };
   });
@@ -345,6 +353,25 @@ function bookView(id) {
     </div>`, el => {
     $('#esave', el).onclick = async () => { b.title = $('#et', el).value.trim() || b.title; b.author = $('#ea', el).value.trim(); await db.put('books', b); closeSheet(); drawCab(); };
     $('#erm', el).onclick = async () => { if (await ask(`Take “${b.title}” off the shelf?`, 'Take it off', true)) { await db.del('books', b.id); books = books.filter(x => x.id !== b.id); drawCab(); } };
+  });
+}
+// every spellbook as a list, by author (filter as you type)
+function listSheet() {
+  const sorted = books.slice().sort(byAuthor);
+  openSheet(`${sheetHead(`${books.length} spellbook${books.length === 1 ? '' : 's'}`)}
+    <input class="field" id="lf" type="search" placeholder="Find a title or an author" autocomplete="off">
+    <div class="blist" id="bl"></div>`, el => {
+    const draw = () => {
+      const n = norm($('#lf', el).value);
+      const list = sorted.filter(b => !n || norm(b.title).includes(n) || norm(b.author).includes(n));
+      let last = null;
+      $('#bl', el).innerHTML = list.map(b => {
+        const a = b.author || 'Unknown author', head = a !== last ? `<h6>${esc(a)}</h6>` : ''; last = a;
+        return `${head}<button class="bli" data-book="${b.id}">${esc(b.title)}</button>`;
+      }).join('') || '<p class="note">Not on the shelf.</p>';
+      $$('.bli', el).forEach(x => x.onclick = () => bookView(x.dataset.book));
+    };
+    $('#lf', el).addEventListener('input', draw); draw();
   });
 }
 // many books at once: one per line, "Title / Author" (or — or ,)

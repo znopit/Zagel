@@ -1,9 +1,9 @@
 import { db } from '../db.js';
-import { DEFS, TAGS, tagSVG } from '../art.js';
+import { DEFS, TAGS, OLD_TAGS, tagSVG } from '../art.js';
 import { $, $$, esc, openSheet, closeSheet, onSheetClose, sheetHead, dayKey, niceDate, pageTop, pageTitle } from '../ui.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const LABEL = Object.fromEntries(TAGS.map(t => [t.id, t.label]));
+const LABEL = Object.fromEntries([...TAGS, ...OLD_TAGS].map(t => [t.id, t.label]));
 
 // Each tag creature is drawn once into a small picture, so a full year of creatures stays fast.
 const sprites = {};
@@ -141,8 +141,9 @@ async function editDay(key) {
     <div class="wearbox" id="wearbox"></div>
     <input class="field" id="note" maxlength="140" placeholder="A few words for the bagel" value="${esc(cur.note || '')}" style="margin-top:18px">
     <div class="row" style="margin-top:20px"><button class="btn" data-close>Done</button></div>`, el => {
+    const keep = (cur.tags || []).filter(t => !TAGS.some(x => x.id === t)); // retired tags stay on old days
     const save = async () => {
-      const tags = $$('.tagbtn.on', el).map(b => b.dataset.t);
+      const tags = [...keep, ...$$('.tagbtn.on', el).map(b => b.dataset.t)];
       const note = $('#note', el).value.trim();
       if (!tags.length && !note) await db.del('days', key);
       else await db.put('days', Object.assign((await db.get('days', key)) || { id: key }, { tags, note }));

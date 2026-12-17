@@ -1,5 +1,5 @@
 import { db, uid } from '../db.js';
-import { $, $$, esc, ask, toast, shrinkImage, blobURL, daysSince, niceDate, pageTop, pageTitle, openSheet, closeSheet, sheetHead } from '../ui.js';
+import { $, $$, esc, ask, toast, shrinkImage, blobURL, daysSince, niceDate, pageTop, pageTitle, openSheet, closeSheet, sheetHead, showImage } from '../ui.js';
 
 function twig(leaves, ripe, snapped) {
   const spots = [[-14, -40, -38], [12, -36, 34], [-6, -24, -28], [18, -22, 40], [-16, -12, -48], [8, -8, 26]];
@@ -28,14 +28,13 @@ export async function render() {
     const asking = ripe && !w.confirmed && w.status === 'waiting';
     return `<div class="wish" data-id="${w.id}">
       <div class="twig">${twig(w.status === 'snapped' ? 6 : leaves, ripe || w.status === 'snapped', w.status === 'snapped')}</div>
-      ${w.img ? `<img class="thumb" src="${blobURL(w.img)}" alt="">` : ''}
+      ${w.img ? `<button class="thumbb" data-img aria-label="See the photo"><img class="thumb" src="${blobURL(w.img)}" alt=""></button>` : ''}
       <div class="grow" style="flex:1;min-width:0">
-        <h3 style="font-family:var(--display);font-weight:500;font-size:22px;letter-spacing:-0.03em;line-height:1.15">${esc(w.name)}</h3>
+        <button class="wname" data-open><h3 style="font-family:var(--display);font-weight:500;font-size:22px;letter-spacing:-0.03em;line-height:1.15">${esc(w.name)}</h3></button>
         <p class="muted" style="font-size:14px">${[w.price ? esc(w.price) : '', w.status === 'snapped' ? `Came true ${niceDate(w.snappedAt, true)}` : w.status === 'gone' ? 'Let go' : `${d} ${d === 1 ? 'day' : 'days'} on the willow${ripe ? ' · ripe' : ''}`].filter(Boolean).join(' · ')}</p>
         ${asking ? `<p style="margin-top:10px;font-size:15px">Thirty days later — still want it?</p><div class="row" style="margin-top:8px"><button class="btn small" data-keep>Yes, still</button><button class="btn small ghost" data-go>Let it go</button></div>` : ''}
         ${w.status === 'waiting' ? `<div class="row" style="margin-top:10px"><button class="btn small" data-snap>Snap · it’s mine</button></div>` : ''}
       </div>
-      <button class="x" data-del aria-label="Delete">×</button>
     </div>`;
   };
 
@@ -78,6 +77,37 @@ export async function render() {
     };
     const k = $('[data-keep]', el); if (k) k.onclick = () => upd({ confirmed: Date.now() });
     const g = $('[data-go]', el); if (g) g.onclick = () => upd({ status: 'gone' });
-    $('[data-del]', el).onclick = async () => { if (await ask('Remove this wish completely?', 'Delete', true)) { await db.del('wishes', id); render(); } };
+    $('[data-open]', el).onclick = () => openWish(id);
+    const im = $('[data-img]', el); if (im) im.onclick = async () => { const w = await db.get('wishes', id); showImage(blobURL(w.img), w.name); };
+  });
+}
+
+// a wish, opened: change its name, price or photo; or uproot it
+async function openWish(id) {
+  const w = await db.get('wishes', id); if (!w) return;
+  let img = w.img, changed = false;
+  const status = w.status === 'snapped' ? `Came true ${niceDate(w.snappedAt, true)}` : w.status === 'gone' ? 'Let go' : `Planted ${niceDate(w.created, true)}`;
+  openSheet(`${sheetHead(status)}
+    <div class="stack">
+      <div class="wphoto" id="wph"></div>
+      <input class="field" id="wn" maxlength="100" value="${esc(w.name)}" placeholder="What do you want?">
+      <input class="field" id="wp" maxlength="30" value="${esc(w.price || '')}" placeholder="Price">
+      <div class="row"><button class="btn" id="wsave">Save</button><button class="btn danger" id="wdel">Uproot it</button></div>
+    </div>`, el => {
+    const drawPh = () => {
+      $('#wph', el).innerHTML = img
+        ? `<button class="wbig" id="wbig"><img src="${blobURL(img)}" alt=""></button><div class="row"><label class="linkish filebtn">Change the photo<input type="file" id="wf" accept="image/*"></label><button class="linkish" id="wrm">Remove it</button></div>`
+        : `<label class="btn ghost filebtn">Add a photo<input type="file" id="wf" accept="image/*"></label>`;
+      const b = $('#wbig', el); if (b) b.onclick = () => showImage(blobURL(img), $('#wn', el).value);
+      const r = $('#wrm', el); if (r) r.onclick = () => { img = null; changed = true; drawPh(); };
+      $('#wf', el).onchange = async e => { const f = e.target.files[0]; if (!f) return; img = (await shrinkImage(f, 1000)).blob; changed = true; drawPh(); };
+    };
+    drawPh();
+    $('#wsave', el).onclick = async () => {
+      const name = $('#wn', el).value.trim(); if (!name) { $('#wn', el).focus(); return; }
+      w.name = name; w.price = $('#wp', el).value.trim(); if (changed) w.img = img;
+      await db.put('wishes', w); closeSheet(); render();
+    };
+    $('#wdel', el).onclick = async () => { if (await ask('Remove this wish completely?', 'Uproot it', true)) { await db.del('wishes', id); render(); } };
   });
 }

@@ -81,6 +81,17 @@ export const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hi
  <rect x="-17" y="-21" width="34" height="4" fill="#1F1E1C"/><rect x="-10" y="-38" width="20" height="18" fill="#1F1E1C"/><rect x="-10" y="-26" width="20" height="3" fill="#E8574A" stroke="none"/>
  <use href="#eyes2" x="2" y="-5"/>
 </g></g>
+<!-- AI lab: a crystal ball that answers back -->
+<g id="c-ai"><g filter="url(#zp)" stroke="#2E2C29" stroke-width="1.2" stroke-linejoin="round">
+ <line x1="-6" y1="20" x2="-8" y2="30"/><line x1="6" y1="20" x2="8" y2="30"/>
+ <path d="M-14 20 L-10 9 H10 L14 20Z" fill="#6E5AA8"/><path d="M-12 14.5 H12" fill="none" stroke="#F6D44A" stroke-width="1.6"/>
+ <circle cx="0" cy="-8" r="18" fill="#C9DDF6"/>
+ <path d="M-12 -14 q6 -8 14 -6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+ <path d="M-9 -2 q9 6 18 0" fill="none" stroke="#EE9BC0" stroke-width="1.4" stroke-linecap="round"/>
+ <path d="M8 -20 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z" fill="#F6D44A" stroke-width=".7"/>
+ <path d="M22 -24 l.8 2.4 l2.4 .8 l-2.4 .8 l-.8 2.4 l-.8 -2.4 l-2.4 -.8 l2.4 -.8z M-24 -6 l.7 2 l2 .7 l-2 .7 l-.7 2 l-.7 -2 l-2 -.7 l2 -.7z" fill="#F6D44A" stroke-width=".6"/>
+ <use href="#eyes2" y="-9"/>
+</g></g>
 <!-- lazy day: two cats lying -->
 <g id="c-lazy"><g transform="translate(-6 2) scale(.82)"><g filter="url(#zp)" stroke="#2E2C29" stroke-width="1.2" stroke-linejoin="round">
  <path d="M-30 10 Q-32 -4 -20 -6 L-21 -14 L-15 -8 Q-11 -9 -7 -8 L-2 -14 L-2 -5 Q4 -2 2 10 Z" fill="#141414"/>
@@ -417,17 +428,19 @@ export const ROAD = `<svg class="road" viewBox="0 0 400 1490" role="img" aria-la
 export const TAGS = [
   { id: 'draw', label: 'Drawing', group: 'MAKE' },
   { id: 'lines', label: 'Lines', group: 'MAKE' },
+  { id: 'ai', label: 'AI lab', group: 'MAKE' },
   { id: 'penpal', label: 'Pen Pal', group: 'MAKE' },
-  { id: 'read', label: 'Reading', group: 'MAKE' },
   { id: 'sushi', label: 'Out & eating', group: 'PLAY' },
   { id: 'show', label: 'Shows & films', group: 'PLAY' },
   { id: 'game', label: 'Games', group: 'PLAY' },
   { id: 'travel', label: 'Travel', group: 'PLAY' },
-  { id: 'shop', label: 'Shopping', group: 'LIVE' },
+  { id: 'read', label: 'Reading', group: 'LIVE' },
   { id: 'outfit', label: 'Good outfit', group: 'LIVE' },
   { id: 'friends', label: 'Friends', group: 'LIVE' },
   { id: 'lazy', label: 'Lazy day', group: 'LIVE' },
 ];
+// retired tags: days that already have them keep their little creature and name
+export const OLD_TAGS = [{ id: 'shop', label: 'Shopping' }];
 export function tagSVG(id, size = 56) {
   return `<svg class="tagsvg" viewBox="-40 -42 80 80" width="${size}" height="${size}" aria-hidden="true"><use href="#c-${id}"/></svg>`;
 }
